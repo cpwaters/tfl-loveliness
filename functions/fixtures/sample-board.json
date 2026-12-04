@@ -1,0 +1,224 @@
+{
+  "_comment": "Sample data for local development only. Shape follows the LDBWS JSON spec (20220120) StationBoardWithDetails.",
+  "generatedAt": "2026-12-04T15:00:00+00:00",
+  "locationName": "Manchester Piccadilly",
+  "crs": "MAN",
+  "platformAvailable": true,
+  "nrccMessages": [
+    {
+      "Value": "Disruption between <a href=\"https://www.nationalrail.co.uk\">Stockport</a> and Wilmslow is expected until 16:00."
+    }
+  ],
+  "trainServices": [
+    {
+      "std": "15:04",
+      "etd": "On time",
+      "platform": "1",
+      "operator": "Northern",
+      "operatorCode": "NT",
+      "length": 3,
+      "serviceID": "sample-1",
+      "origin": [
+        {
+          "locationName": "Manchester Piccadilly",
+          "crs": "MAN"
+        }
+      ],
+      "destination": [
+        {
+          "locationName": "Hadfield",
+          "crs": "HDF"
+        }
+      ],
+      "subsequentCallingPoints": [
+        {
+          "callingPoint": [
+            {
+              "locationName": "Ashburys",
+              "crs": "ABY",
+              "st": "15:08",
+              "et": "On time"
+            },
+            {
+              "locationName": "Gorton",
+              "crs": "GTO",
+              "st": "15:11",
+              "et": "On time"
+            },
+            {
+              "locationName": "Guide Bridge",
+              "crs": "GUI",
+              "st": "15:15",
+              "et": "On time"
+            },
+            {
+              "locationName": "Flowery Field",
+              "crs": "FLF",
+              "st": "15:19",
+              "et": "On time"
+            },
+            {
+              "locationName": "Newton for Hyde",
+              "crs": "NWN",
+              "st": "15:21",
+              "et": "On time"
+            },
+            {
+              "locationName": "Godley",
+              "crs": "GDL",
+              "st": "15:24",
+              "et": "On time"
+            },
+            {
+              "locationName": "Hattersley",
+              "crs": "HTY",
+              "st": "15:26",
+              "et": "On time"
+            },
+            {
+              "locationName": "Broadbottom",
+              "crs": "BDB",
+              "st": "15:30",
+              "et": "On time"
+            },
+            {
+              "locationName": "Dinting",
+              "crs": "DTG",
+              "st": "15:34",
+              "et": "On time"
+            },
+            {
+              "locationName": "Hadfield",
+              "crs": "HDF",
+              "st": "15:39",
+              "et": "On time"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "std": "15:07",
+      "etd": "15:15",
+      "platform": "6",
+      "operator": "Avanti West Coast",
+      "operatorCode": "VT",
+      "length": 11,
+      "serviceID": "sample-2",
+      "delayReason": "This train has been delayed by a fault with the signalling system",
+      "destination": [
+        {
+          "locationName": "London Euston",
+          "crs": "EUS",
+          "via": "via Stoke-on-Trent"
+        }
+      ],
+      "subsequentCallingPoints": [
+        {
+          "callingPoint": [
+            {
+              "locationName": "Stockport",
+              "crs": "SPT",
+              "st": "15:15",
+              "et": "15:23"
+            },
+            {
+              "locationName": "Stoke-on-Trent",
+              "crs": "SOT",
+              "st": "15:41",
+              "et": "15:49"
+            },
+            {
+              "locationName": "London Euston",
+              "crs": "EUS",
+              "st": "17:12",
+              "et": "17:18"
+            }
+          ]
+        }
+      ],
+      "adhocAlerts": [
+        "<p>Coach C has no working toilets.</p>"
+      ]
+    },
+    {
+      "std": "15:12",
+      "etd": "Cancelled",
+      "platform": null,
+      "operator": "TransPennine Express",
+      "operatorCode": "TP",
+      "serviceID": "sample-3",
+      "isCancelled": true,
+      "cancelReason": "This train has been cancelled because of a shortage of train crew",
+      "destination": [
+        {
+          "locationName": "Leeds",
+          "crs": "LDS"
+        }
+      ],
+      "subsequentCallingPoints": []
+    },
+    {
+      "std": "15:16",
+      "etd": "Delayed",
+      "platform": "14",
+      "operator": "Northern",
+      "operatorCode": "NT",
+      "serviceID": "sample-4",
+      "destination": [
+        {
+          "locationName": "Manchester Airport",
+          "crs": "MIA"
+        }
+      ],
+      "subsequentCallingPoints": [
+        {
+          "callingPoint": [
+            {
+              "locationName": "Manchester Airport",
+              "crs": "MIA",
+              "st": "15:32",
+              "et": "Delayed"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "busServices": [
+    {
+      "std": "15:10",
+      "etd": "On time",
+      "platform": null,
+      "operator": "Northern",
+      "operatorCode": "NT",
+      "serviceType": "bus",
+      "serviceID": "sample-bus-1",
+      "destination": [
+        {
+          "locationName": "Wilmslow",
+          "crs": "WML"
+        }
+      ],
+      "subsequentCallingPoints": [
+        {
+          "callingPoint": [
+            {
+              "locationName": "Stockport",
+              "crs": "SPT",
+              "st": "15:30",
+              "et": "On time"
+            },
+            {
+              "locationName": "Wilmslow",
+              "crs": "WML",
+              "st": "15:55",
+              "et": "On time"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ferryServices": []
+}

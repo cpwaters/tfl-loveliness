@@ -11,7 +11,7 @@ const Header = () => (
       </span>
     </Link>
     <nav className="topbar__links" aria-label="Tools">
-      <NavLink to="/departureBoards">Departure board</NavLink>
+      <NavLink to="/departureBoards">Live departures</NavLink>
       <NavLink to="/reference">API reference</NavLink>
     </nav>
   </header>

@@ -1,30 +1,55 @@
 import { useEffect, useState } from 'react'
 
-// Fetch JSON for `url`. `loading` is derived (rather than set inside the effect) by
-// comparing the URL we have a result for with the one requested.
-const useFetch = (url) => {
-  const [result, setResult] = useState({ url: null, data: null, error: null })
+const IDLE = { data: null, loading: false, error: null, updatedAt: null }
+
+// Fetch JSON for `url` (pass null to skip). With `refreshMs`, re-fetches on an interval
+// while the tab is visible, keeping the last good data if a refresh fails.
+// `loading` is derived by comparing the URL we have a result for with the one requested.
+const useFetch = (url, { refreshMs } = {}) => {
+  const [result, setResult] = useState({ url: null, data: null, error: null, updatedAt: null })
 
   useEffect(() => {
-    const controller = new AbortController()
+    if (!url) return undefined
+    let controller
 
-    fetch(url, { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error(`Request failed: ${response.status}`)
-        return response.json()
-      })
-      .then(
-        (data) => setResult({ url, data, error: null }),
-        (error) => {
-          if (error.name !== 'AbortError') setResult({ url, data: null, error })
-        },
-      )
+    const load = () => {
+      controller?.abort()
+      controller = new AbortController()
 
-    return () => controller.abort()
-  }, [url])
+      fetch(url, { signal: controller.signal })
+        .then((response) => {
+          if (!response.ok) throw new Error(`Request failed: ${response.status}`)
+          return response.json()
+        })
+        .then(
+          (data) => setResult({ url, data, error: null, updatedAt: new Date() }),
+          (error) => {
+            if (error.name === 'AbortError') return
+            setResult((prev) => {
+              const same = prev.url === url
+              return { url, data: same ? prev.data : null, error, updatedAt: same ? prev.updatedAt : null }
+            })
+          },
+        )
+    }
+
+    load()
+    const timer = refreshMs
+      ? setInterval(() => {
+          if (!document.hidden) load()
+        }, refreshMs)
+      : undefined
+
+    return () => {
+      controller?.abort()
+      clearInterval(timer)
+    }
+  }, [url, refreshMs])
+
+  if (!url) return IDLE
 
   const loading = result.url !== url
-  return { data: loading ? null : result.data, loading, error: loading ? null : result.error }
+  return loading ? { ...IDLE, loading } : { data: result.data, loading, error: result.error, updatedAt: result.updatedAt }
 }
 
 export default useFetch

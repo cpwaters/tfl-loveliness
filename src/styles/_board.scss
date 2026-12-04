@@ -1,6 +1,42 @@
-// Dot-matrix station departure board
+// Live departure boards
+.boards {
+  display: grid;
+  gap: var(--gap);
+
+  @media (min-width: 1200px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.platform {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+  }
+
+  &__name {
+    font-size: 1rem;
+    font-weight: 800;
+  }
+
+  &__lines {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+}
+
+// Dot-matrix screen. Text scales with the board's own width.
 .board {
-  padding: 14px;
+  container-type: inline-size;
+  padding: 12px;
   border-radius: var(--radius-lg);
   background: linear-gradient(180deg, #3a3d44, #24262b);
   box-shadow: var(--shadow-hover), inset 0 1px 0 rgb(255 255 255 / 0.12);
@@ -8,8 +44,8 @@
   &__screen {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: clamp(14px, 3vw, 24px);
+    gap: 0.3em;
+    padding: clamp(12px, 4cqi, 22px);
     border-radius: 10px;
     background:
       radial-gradient(circle, rgb(255 180 0 / 0.06) 1px, transparent 1.5px) 0 0 / 4px 4px,
@@ -17,7 +53,8 @@
     box-shadow: inset 0 0 0 2px #000, inset 0 0 40px rgb(0 0 0 / 0.9);
     font-family: var(--font-dot);
     font-weight: 700;
-    font-size: clamp(1.1rem, 3.2vw, 2rem);
+    font-size: clamp(0.95rem, 4.2cqi, 1.9rem);
+    line-height: 1.35;
     color: #ffb000;
     text-shadow: 0 0 6px rgb(255 176 0 / 0.55);
     overflow: hidden;
@@ -25,7 +62,7 @@
 
   &__row {
     display: grid;
-    grid-template-columns: 3.2em 4.2em 1fr auto;
+    grid-template-columns: 2.6em 3.4em minmax(0, 1fr) auto;
     gap: 0.6em;
     white-space: nowrap;
   }
@@ -60,8 +97,8 @@
 
   &__clock {
     align-self: center;
-    margin-top: 0.3em;
-    font-size: 1.5em;
+    margin-top: 0.2em;
+    font-size: 1.35em;
     letter-spacing: 0.08em;
     font-variant-numeric: tabular-nums;
   }
@@ -71,4 +108,172 @@
   to {
     transform: translateX(-100%);
   }
+}
+
+// Station search
+.search {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  &__label {
+    font-weight: 800;
+  }
+
+  &__input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 1.05rem;
+
+    &:focus-visible {
+      border-color: var(--focus);
+    }
+  }
+
+  &__results {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    text-align: left;
+    transition: background 0.15s;
+
+    &:hover {
+      background: var(--surface-2);
+    }
+  }
+
+  &__name {
+    font-weight: 700;
+  }
+
+  &__modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+}
+
+// National Rail board columns: time, destination, platform, expected
+.board__row--rail {
+  grid-template-columns: 3.2em minmax(0, 1fr) 3em 5.4em;
+}
+
+.board__row--head {
+  align-items: end;
+  opacity: 0.75;
+
+  // Shrink the text, not the row, so the em-based columns line up with the rows below.
+  span {
+    font-size: 0.62em;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+}
+
+.board__expected {
+  text-align: right;
+}
+
+.board__row--cancelled .board__expected {
+  animation: blink 1.2s steps(2, start) infinite;
+}
+
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+.search__group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.search__group-title {
+  padding: 4px 12px 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.attribution {
+  font-size: 0.78rem;
+  color: var(--muted);
+
+  a {
+    text-decoration: underline;
+  }
+}
+
+// Accessible list of every service
+.table-wrap {
+  overflow-x: auto;
+}
+
+.services {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+
+  th,
+  td {
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  td:first-child {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+
+  &__reason {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  &__cancelled strong {
+    text-decoration: line-through;
+  }
+}
+
+.board__row--rail span:nth-child(3) {
+  overflow: hidden;
+}
+
+.services__type {
+  margin-left: 6px;
+  vertical-align: middle;
 }

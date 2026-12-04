@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-
-const naturalSort = (a, b) => a.localeCompare(b, undefined, { numeric: true })
+import { naturalSort } from '../../js/format'
 
 // Derive the group from the route id itself (e.g. "12" -> "0-99", "n207" -> "N 200s",
 // "sl6" -> "SL") so new routes are picked up automatically.

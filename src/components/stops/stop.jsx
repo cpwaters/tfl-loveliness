@@ -1,4 +1,4 @@
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import LineModeGroups from './lineModeGroups'
 import MapEmbed from '../map'
 import Loader from '../loader'
@@ -31,6 +31,7 @@ const Stop = () => {
           <p className="eyebrow">{data.modes?.map(modeLabel).join(' · ') || 'Stop'}</p>
           <h1 className="page-head__title">{name}</h1>
         </div>
+        <Link className="button page-head__action" to={`/departureBoards?stop=${stopCode}`}>Live departures</Link>
       </header>
 
       <div className="stop-layout">

@@ -1,62 +1,58 @@
-import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
+import useNow from '../../hooks/useNow'
+import BoardsHeader from './boardsHeader'
+import RailDepartures from './railDepartures'
+import StationSearch from './stationSearch'
+import TflDepartures from './tflDepartures'
 
-const formatTime = (date) => date.toLocaleTimeString('en-GB', { hour12: false })
-
-// Placeholder data until live departures are wired in.
-const arrivals = [
-  { order: '1st', time: '15:00', destination: 'Hadfield', expected: 'On time' },
-  { order: '2nd', time: '17:00', destination: 'Hadfield', expected: '17:11' },
+const QUICK_PICKS = [
+  [{ stop: '940GZZLUKSX' }, "King's Cross St Pancras"],
+  [{ stop: '940GZZLUOXC' }, 'Oxford Circus'],
+  [{ stop: '910GSTFD' }, 'Stratford'],
+  [{ crs: 'MAN' }, 'Manchester Piccadilly'],
+  [{ crs: 'BHM' }, 'Birmingham New Street'],
+  [{ crs: 'EDB' }, 'Edinburgh'],
+  [{ crs: 'CDF' }, 'Cardiff Central'],
 ]
-const callingAt = [
-  'Ashburys', 'Gorton', 'Guide Bridge', 'Flowery Field', 'Newton for Hyde', 'Godley',
-  'Hattersley', 'Broadbottom', 'Dinting', 'Glossop', 'Hadfield',
-]
 
-const ArrivalRow = ({ arrival }) => (
-  <div className="board__row">
-    {Object.entries(arrival).map(([key, val]) => (
-      <span key={key} className={`board__${key}`}>{val}</span>
-    ))}
-  </div>
-)
+const DepartureBoards = () => {
+  const [params, setParams] = useSearchParams()
+  const crs = params.get('crs')?.toUpperCase()
+  const stopId = params.get('stop')
+  const now = useNow()
 
-const useClock = () => {
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 1000)
-    return () => clearInterval(id)
-  }, [])
-  return formatTime(now)
-}
+  const isCurrent = (pick) => (pick.crs ? pick.crs === crs : pick.stop === stopId)
 
-const DepartureBoard = () => {
-  const clock = useClock()
+  const controls = (
+    <>
+      <StationSearch onSelect={setParams} />
+      <div className="chip-list" aria-label="Popular stations">
+        {QUICK_PICKS.map(([pick, name]) => (
+          <Link
+            key={name}
+            className="chip"
+            to={`?${new URLSearchParams(pick)}`}
+            aria-current={isCurrent(pick) ? 'page' : undefined}
+          >
+            {name}
+          </Link>
+        ))}
+      </div>
+    </>
+  )
+
+  if (crs) return <RailDepartures key={crs} crs={crs} now={now} controls={controls} />
+  if (stopId) return <TflDepartures key={stopId} stopId={stopId} now={now} controls={controls} />
 
   return (
     <>
-      <header className="page-head">
-        <div>
-          <p className="eyebrow">Concept</p>
-          <h1 className="page-head__title">Departure board</h1>
-          <p className="muted">A dot-matrix station display. Live departures are coming soon.</p>
-        </div>
-      </header>
-
-      <div className="board" role="img" aria-label={`Departure board: ${arrivals[0].time} to ${arrivals[0].destination}, ${arrivals[0].expected}`}>
-        <div className="board__screen">
-          <ArrivalRow arrival={arrivals[0]} />
-          <div className="board__calling">
-            <span className="board__calling-label">Calling at:</span>
-            <span className="board__marquee">
-              <span>{callingAt.join(', ')}.</span>
-            </span>
-          </div>
-          <ArrivalRow arrival={arrivals[1]} />
-          <time className="board__clock">{clock}</time>
-        </div>
-      </div>
+      <BoardsHeader
+        title="Departure boards"
+        subtitle="Live departures for every National Rail station in Great Britain, plus London Underground, DLR, Overground, Elizabeth line, tram and bus stops."
+      />
+      {controls}
     </>
   )
 }
 
-export default DepartureBoard
+export default DepartureBoards

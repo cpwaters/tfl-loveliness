@@ -15,3 +15,5 @@ export const modeLabel = (name = '') =>
 
 export const visibleModes = (modes) =>
   (modes ?? []).filter(({ modeName }) => !HIDDEN_MODES.includes(modeName))
+
+export const naturalSort = (a, b) => a.localeCompare(b, undefined, { numeric: true })

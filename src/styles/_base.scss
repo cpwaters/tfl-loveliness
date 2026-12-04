@@ -86,6 +86,16 @@ code {
   background: var(--severe-bg);
   color: var(--severe);
   font-weight: 600;
+
+  &--info {
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+
+  &--warn {
+    background: var(--minor-bg);
+    color: var(--minor);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
