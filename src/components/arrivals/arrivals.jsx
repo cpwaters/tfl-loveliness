@@ -1,23 +1,20 @@
-import React, {useState, useEffect} from 'react'
-import ArrivalTime from './arrivalTime'
 import useFetch from '../../hooks/useFetch'
+import { TFL_API } from '../../js/format'
 
 const Arrivals = ({ stopCode }) => {
+  const { data, loading } = useFetch(`${TFL_API}/StopPoint/${stopCode}/Arrivals`)
 
-    const { data, loading } = useFetch(`https://api.tfl.gov.uk/stoppoint/${stopCode}/arrivals`);
+  if (loading) return <div className="loader" />
 
-    useEffect(() => {
-
-    },[]);
-
-    const arrival = data && data.map(ind => (
-       <p>Next arrival on {ind.platformName} is the <ArrivalTime stopCode={stopCode}/> {ind.direction} towards {ind.towards} ending at {ind.destinationName}. This is a {ind.lineName} {ind.modeName} service.</p>
-       )
-    )
-
-    return (
-            loading ? <div className="loader"></div> : <>{ arrival }</>  
-        )
+  return data
+    ?.toSorted((a, b) => a.timeToStation - b.timeToStation)
+    .map((arrival) => (
+      <p key={arrival.id}>
+        Next arrival on {arrival.platformName} is in {Math.floor(arrival.timeToStation / 60)} min,{' '}
+        {arrival.direction} towards {arrival.towards} ending at {arrival.destinationName}.
+        This is a {arrival.lineName} {arrival.modeName} service.
+      </p>
+    ))
 }
 
 export default Arrivals

@@ -1,0 +1,152 @@
+.hero {
+  position: relative;
+  padding: clamp(28px, 5vw, 56px);
+  border-radius: var(--radius-lg);
+  color: #fff;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgb(255 255 255 / 0.14) 0%, transparent 55%),
+    linear-gradient(135deg, #0019a8 0%, #0a1450 100%);
+  overflow: hidden;
+  isolation: isolate;
+
+  // Decorative roundel ring
+  &::after {
+    content: '';
+    position: absolute;
+    right: clamp(-120px, -8vw, -40px);
+    top: 50%;
+    width: clamp(220px, 32vw, 360px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: clamp(36px, 5vw, 60px) solid rgb(220 36 31 / 0.85);
+    transform: translateY(-50%);
+    z-index: -1;
+  }
+
+  .eyebrow {
+    color: rgb(255 255 255 / 0.7);
+  }
+
+  &__title {
+    max-width: 16ch;
+    margin-top: 8px;
+    font-size: clamp(2rem, 5.5vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  &__lede {
+    max-width: 44ch;
+    margin-top: 16px;
+    font-size: clamp(1rem, 1.6vw, 1.15rem);
+    color: rgb(255 255 255 / 0.82);
+  }
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.mode-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+
+  &__icon {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    flex: none;
+  }
+
+  &__name {
+    flex: 1;
+    font-weight: 700;
+    text-transform: capitalize;
+  }
+
+  &__cta {
+    color: var(--muted);
+    transition: transform 0.15s, color 0.15s;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--line) 50%, var(--border));
+    box-shadow: var(--shadow-hover);
+
+    .mode-card__cta {
+      color: var(--line);
+      transform: translateX(3px);
+    }
+  }
+}
+
+// Live status board
+.status {
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 4px 24px;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: 6px 1fr auto;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 4px;
+    padding: 10px 8px;
+    border-radius: 10px;
+    transition: background 0.15s;
+
+    &:hover {
+      background: var(--surface-2);
+    }
+  }
+
+  &__swatch {
+    grid-row: span 2;
+    align-self: stretch;
+    min-height: 24px;
+    border-radius: 3px;
+    background: var(--line);
+  }
+
+  &__name {
+    font-weight: 700;
+  }
+
+  &__badge {
+    padding: 3px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+
+    &--good { color: var(--good); background: var(--good-bg); }
+    &--minor { color: var(--minor); background: var(--minor-bg); }
+    &--severe { color: var(--severe); background: var(--severe-bg); }
+    &--closed { color: var(--closed); background: var(--closed-bg); }
+  }
+
+  &__reason {
+    grid-column: 2 / -1;
+    font-size: 0.82rem;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+}

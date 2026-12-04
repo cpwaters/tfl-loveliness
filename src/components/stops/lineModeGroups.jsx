@@ -1,27 +1,19 @@
-import React from 'react'
 import LineIdentifier from './lineIdentifier'
-import '../../styles/_lineModeGroup.scss'
+import { assetUrl } from '../../js/assets'
+import { modeLabel } from '../../js/format'
 
-const LineModeGroups = ({ lmg, lat, lon }) => {
+const LineModeGroups = ({ lmg }) => (
+  <div className="interchange">
+    <h3 className="interchange__head">
+      <img className="interchange__icon" src={assetUrl(lmg.modeName)} alt="" />
+      {modeLabel(lmg.modeName)}
+    </h3>
+    <div className="chip-list">
+      {lmg.lineIdentifier?.map((li) => (
+        <LineIdentifier key={li} mode={lmg.modeName} li={li} />
+      ))}
+    </div>
+  </div>
+)
 
-    return ( 
-        <>
-        <div className="lineModeGroups" key={Math.random()}> 
-            <div className="lineModeGroups_header">
-                <img src={window.location.origin + `/src/assets/${lmg.modeName}.png`} alt="" />
-                <p >Change here for other { lmg.modeName } services</p> 
-            </div>
-            <div className="lineModeGroups_body">
-            {lmg && lmg.lineIdentifier.map(li => (
-                <LineIdentifier mode={lmg.modeName} key={Math.random()} lat={lat} lon={lon} li={li} />
-                
-                )
-            )}
-            </div>
-        </div>
-        <hr />
-        </>
-    );
-}
- 
-export default LineModeGroups;
+export default LineModeGroups

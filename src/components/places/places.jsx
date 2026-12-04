@@ -1,33 +1,15 @@
-import React, {useState, useEffect} from 'react'
 import useFetch from '../../hooks/useFetch'
+import { TFL_API } from '../../js/format'
 
+// NOTE: /StopPoint/{id}/Borough currently returns 404 for most stops.
 const Places = ({ stopCode }) => {
+  const { data } = useFetch(`${TFL_API}/StopPoint/${stopCode}/Borough`)
 
-    const { data, loading } = useFetch(``);
-
-    const [place, setPlace] = useState(0)
-
-    useEffect(() => {
-        fetch(`https://api.tfl.gov.uk/StopPoint/${stopCode}/borough`)
-        .then(res => {
-          return res.json();
-        })
-        .then(data => {
-            setPlace(data);
-        });
-      }, []);
-
-console.log(place)
-
-    return ( 
-        <>
-        {place && place.map(ind => 
-            <ul>
-                <li>{ind}</li>
-            </ul>
-            )}
-        </>
-     );
+  return (
+    <ul>
+      {Array.isArray(data) && data.map((place) => <li key={place}>{place}</li>)}
+    </ul>
+  )
 }
- 
-export default Places;
+
+export default Places

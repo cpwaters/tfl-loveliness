@@ -1,39 +1,29 @@
-import React, {useState, useEffect} from 'react'
 import useFetch from '../../hooks/useFetch'
+import Loader from '../loader'
+import { TFL_API } from '../../js/format'
 
 const PlaceCats = () => {
+  const { data, loading } = useFetch(`${TFL_API}/Place/Meta/Categories`)
 
-    const { data, loading } = useFetch(``);
-
-    const [placeCat, setPlaceCat] = useState(0)
-
-    useEffect(() => {
-        fetch(`https://api.tfl.gov.uk/Place/Meta/Categories`)
-        .then(res => {
-          return res.json();
-        })
-        .then(data => {
-            setPlaceCat(data);
-        });
-      }, []);
-
-//console.log(placeCat)
-
-    return ( 
-        <>
-            <h2>Place Categories</h2> 
-            <p>Endpoint: /Place/Meta/Categories</p>
-            {placeCat && placeCat.map(cats =>
-              <div>
-                  <p>{cats.category}</p>
-                  <ul>{cats.availableKeys && cats.availableKeys.map(keys =>
-                    <li>{keys}</li>
-                    )}
-                </ul>
-            </div>  
-                )}
-        </>
-    );
+  return (
+    <section className="card section">
+      <div className="section__head">
+        <h2 className="section__title">Place categories</h2>
+        <code>/Place/Meta/Categories</code>
+      </div>
+      {loading && <Loader />}
+      <div className="ref-grid">
+        {data?.map(({ category, availableKeys }) => (
+          <div className="ref-group" key={category}>
+            <h3>{category}</h3>
+            <div className="chip-list">
+              {availableKeys?.map((key) => <span className="chip chip--static" key={key}>{key}</span>)}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
 }
- 
-export default PlaceCats;
+
+export default PlaceCats

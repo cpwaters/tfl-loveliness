@@ -1,48 +1,31 @@
-import React,{ useEffect, useState } from 'react';
-import { Switch } from 'react-router-dom';
-//import Stops from 'apiFunctions';
-//import MapEmbed from '../map'
+import { useState } from 'react'
+import useFetch from '../../hooks/useFetch'
+import { TFL_API } from '../../js/format'
 
-const Stations = ({ amatch }) => {
+const DIRECTIONS = ['inbound', 'outbound', 'all']
 
-    const line = amatch;
-    const [direction, setDirection] = useState('all');
-    const [stops, setStops] = useState({
-      stations: [], 
-    });
-    
-    const handleDirection = (d) => {
-      setDirection(d);
-      stops.direction = d;
-    };
+const Stations = ({ lineId }) => {
+  const [direction, setDirection] = useState('all')
+  const { data } = useFetch(`${TFL_API}/Line/${lineId}/Route/Sequence/${direction}`)
+  const stations = data?.stations ?? []
 
-    useEffect(() => {
-      fetch(`https://api.tfl.gov.uk/Line/${line}/Route/Sequence/${direction}`)
-      .then(res => {
-        return res.json();
-      })
-      .then(data => {
-        setStops(data);
-      });
-    }, []);
-
-
-  return(
-      <div>
-        <div className="direction_filter">
-          <p>Stations Served: {stops.stations.length} (direction: {direction} )</p> 
-          <button onClick={() => handleDirection('inbound')} >Inbound</button>
-          <button onClick={() => handleDirection('outbound')} >Outbound</button> 
-          <button onClick={() => handleDirection('all')} >All</button>
-        </div>
-            { stops.stations.map(item => 
-              <div key={Math.random()} className="stations-card">
-                  <p>{item.name.replace('Underground Station', '')}</p>
-              </div>
-            )}
+  return (
+    <div>
+      <div className="direction_filter">
+        <p>Stations Served: {stations.length} (direction: {direction})</p>
+        {DIRECTIONS.map((d) => (
+          <button type="button" key={d} aria-pressed={direction === d} onClick={() => setDirection(d)}>
+            {d}
+          </button>
+        ))}
       </div>
-    )
-  
+      {stations.map((station) => (
+        <div key={station.id} className="stations-card">
+          <p>{station.name.replace('Underground Station', '')}</p>
+        </div>
+      ))}
+    </div>
+  )
 }
 
 export default Stations

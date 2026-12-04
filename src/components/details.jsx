@@ -1,50 +1,37 @@
-import React,{ useEffect, useState } from 'react'
-import Stations from './stops/stations'
-import Stops from './stops/stops'
-import Route from './route/route'
+import { useParams } from 'react-router'
 import useFetch from '../hooks/useFetch'
-import RouteMap from './routeMap'
+import Loader from './loader'
+import LineDiagram from './line/lineDiagram'
+import { assetUrl } from '../js/assets'
+import { TFL_API, modeLabel } from '../js/format'
+import { lineStyle } from '../js/lines'
 
-const Details = ({ match }) => {
+const Details = ({ mode }) => {
+  const { id: lineId } = useParams()
+  const { data, loading, error } = useFetch(`${TFL_API}/Line/${lineId}`)
 
-  const routeNumber = match.params.id;
-  const { data, loading } = useFetch(`https://api.tfl.gov.uk/line/${routeNumber}`);
+  if (loading) return <Loader label="Loading line" />
+  if (error || !data?.length) return <p className="notice">Could not load line “{lineId}”.</p>
 
-  console.log();
+  const [line] = data
+  const isBus = mode === 'bus'
 
-  const win = window.innerWidth;
-
-  useEffect(() => {
-
-  }, []);
-
-  return(
-    loading ? <div className="loader"></div> :
-      <div className="details">
-        <div className="details_header">
-          <div className="details_header-left">
-            {/* <h2>Page Name: details.jsx</h2> */}
-            <h2>{data && data[0].name}</h2>
-            {/* <p>Line name: {data && data[0].name}</p>   */}
-            {/* <p>Mode of transit: {data && data[0].modeName}</p>    */}
-          </div> 
-          {match.path.includes('/bus/') ? 
-          <div className="details_header-right-one">
-            <h1>{data[0].name}</h1>
-          </div> :
-          <div className="details_header-right-two">
-            <img className="details_header-right-two-logo" src={window.location.origin + `/src/assets/${data[0].id}.png`} alt={`${data[0].name} corporate logo`} />
-          </div>
-          }
+  return (
+    <>
+      <header className="page-head page-head--line" style={lineStyle(line.id, mode)}>
+        {isBus ? (
+          <span className="bus-blind bus-blind--lg" aria-hidden="true">{line.name}</span>
+        ) : (
+          <img className="page-head__logo" src={assetUrl(line.id) ?? assetUrl(mode)} alt="" />
+        )}
+        <div>
+          <p className="eyebrow">{modeLabel(mode)}</p>
+          <h1 className="page-head__title">{isBus ? `Route ${line.name}` : line.name}</h1>
         </div>
-        {/* <RouteMap routeNumber={routeNumber}/> */}
-        {win >= 768 ? <Route routeNumber={routeNumber} /> : null }
-        <Stops mode={data[0].modeName} detail={data} amatch={match.params.id} /> 
-        {/* <Stations detail={detail} amatch={match.params.id} />   */}
-            
-      </div>
-    )
-  
+      </header>
+      <LineDiagram key={lineId} mode={mode} lineId={lineId} />
+    </>
+  )
 }
 
 export default Details

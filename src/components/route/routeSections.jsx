@@ -1,15 +1,12 @@
-import React,{ useEffect, useState } from 'react'
+const RouteSections = ({ sections = [] }) => (
+  <>
+    <p>Route Sections</p>
+    <ul>
+      {sections.map((sec) => (
+        <li key={`${sec.originator}-${sec.destination}`}>{sec.originationName} → {sec.destinationName}</li>
+      ))}
+    </ul>
+  </>
+)
 
-const RouteSections = ({ indRoute }) => {
-
-    console.log(indRoute)
-
-    return ( 
-        <>
-        <p> Route Sections</p>
-        </>
-
-     );
-}
- 
-export default RouteSections;
+export default RouteSections

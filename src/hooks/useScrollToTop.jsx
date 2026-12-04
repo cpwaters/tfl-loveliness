@@ -1,16 +1,14 @@
-import { useEffect } from "react";
-import { withRouter } from "react-router-dom";
+import { useEffect } from 'react'
+import { useLocation } from 'react-router'
 
-const ScrollToTop = ({ children, location: { pathname } }) => {
+const ScrollToTop = () => {
+  const { pathname } = useLocation()
+
   useEffect(() => {
-    window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: "smooth",
-    });
-  }, [pathname]);
+    window.scrollTo({ top: 0, left: 0, behavior: 'smooth' })
+  }, [pathname])
 
-  return children || null;
-};
+  return null
+}
 
-export default withRouter(ScrollToTop);
+export default ScrollToTop
