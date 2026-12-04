@@ -1,33 +1,22 @@
-import React, {useState, useEffect} from 'react'
 import useFetch from '../../hooks/useFetch'
+import Loader from '../loader'
+import { TFL_API } from '../../js/format'
 
 const StopTypes = () => {
+  const { data, loading } = useFetch(`${TFL_API}/StopPoint/Meta/StopTypes`)
 
-    const { data, loading } = useFetch(``);
-
-    const [stopTypes, setStopTypes] = useState(0)
-
-    useEffect(() => {
-        fetch(`https://api.tfl.gov.uk/StopPoint/meta/stoptypes`)
-        .then(res => {
-          return res.json();
-        })
-        .then(data => {
-            setStopTypes(data);
-        });
-      }, []);
-
-//console.log(placeCat)
-
-    return ( 
-        <>
-            <h2>Stop Point Stop Types</h2> 
-            <p>Endpoint: /StopPoint/meta/stoptypes</p>
-            {stopTypes && stopTypes.map(type =>
-                <div>{type}</div>
-            )}
-        </>
-    );
+  return (
+    <section className="card section">
+      <div className="section__head">
+        <h2 className="section__title">Stop point types</h2>
+        <code>/StopPoint/Meta/StopTypes</code>
+      </div>
+      {loading && <Loader />}
+      <div className="chip-list">
+        {data?.map((type) => <span className="chip chip--static" key={type}>{type}</span>)}
+      </div>
+    </section>
+  )
 }
- 
-export default StopTypes;
+
+export default StopTypes

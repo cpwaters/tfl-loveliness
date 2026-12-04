@@ -1,53 +1,47 @@
-import React,{ useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import useFetch from '../../hooks/useFetch'
-import Filter from '../../filters/order'
+import Loader from '../loader'
 import BusFilter from './busFilter'
-import { unhyphen } from '../apiFunctions';
+import { assetUrl } from '../../js/assets'
+import { TFL_API, modeLabel } from '../../js/format'
+import { lineStyle, modeStyle } from '../../js/lines'
 
 const Mode = ({ name }) => {
+  const { data, loading, error } = useFetch(`${TFL_API}/Line/Mode/${name}`)
+  const isBus = name === 'bus'
 
-    const { data, loading } = useFetch(`https://api.tfl.gov.uk/line/mode/${name}`);
-
-    useEffect(() => {
-        
-    },[]);
-
-    const stdBtn = data && data.map((ind,i) => (
-        <Link className={`btn ${name}`} key={i} to={`/${name}/${ind.id}`} >{ unhyphen(ind.id) }</Link>
-    ));
-
-    const spanROTN = <span className="mode_header-subtitle">routes on the network</span>;
-
-    const renderName = () => {
-        if(name.includes('-')){
-        return ( <h2 style={{textTransform: 'capitalize'}} >{ name.replace('-', ' ') } {spanROTN}</h2> )
-        }
-        if(name.includes('dlr')){
-            return ( <h2 style={{textTransform: 'capitalize'}} >{ name.replace('dlr', 'Docklands Light Railway (DLR)') } {spanROTN}</h2> )
-        }
-        if(name.includes('tflrail')){
-            return (<h2 style={{textTransform: 'capitalize'}} >{ name.replace('tflrail', 'TfL Rail') } {spanROTN}</h2> )
-        } else {
-            return(<h2 style={{textTransform: 'capitalize'}} >{ name } {spanROTN}</h2>)
-        }
-    }
-    return(
-        loading ? <div className="loader"></div> : 
-        <div className="mode">
-            <div className="mode_header">
-            {renderName()} 
-                <img className="details_header-right-two-logo" src={`/${name}.png`} alt={`${name} corporate logo`} />
-            </div>
-            {/* <p>mode</p> */}
-            <div className="mode_body">
-                {name === 'bus' ? 
-                <BusFilter data={data} name={name}/> 
-                :  stdBtn }
-                {/* {loading ? <div className="loader"></div> : <Filter name={name} modeObjId={filter} />}  */}
-            </div>
+  return (
+    <>
+      <header className="page-head" style={modeStyle(name)}>
+        <img className="page-head__logo" src={assetUrl(name)} alt="" />
+        <div>
+          <p className="eyebrow">Transport mode</p>
+          <h1 className="page-head__title">{modeLabel(name)}</h1>
+          {data && (
+            <p className="muted">
+              {data.length} {isBus ? 'routes' : data.length === 1 ? 'line' : 'lines'} on the network
+            </p>
+          )}
         </div>
-        );
+      </header>
+
+      {loading && <Loader label="Loading routes" />}
+      {error && <p className="notice">Could not load routes: {error.message}</p>}
+
+      {data && (isBus ? (
+        <BusFilter data={data} name={name} />
+      ) : (
+        <div className="line-grid">
+          {data.map((line) => (
+            <Link className="line-tile" key={line.id} to={`/${name}/${line.id}`} style={lineStyle(line.id, name)}>
+              <span className="line-tile__name">{line.name}</span>
+              <span className="line-tile__cta" aria-hidden="true">→</span>
+            </Link>
+          ))}
+        </div>
+      ))}
+    </>
+  )
 }
 
 export default Mode

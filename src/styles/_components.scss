@@ -1,0 +1,328 @@
+// Surfaces
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: clamp(16px, 2.5vw, 24px);
+  box-shadow: var(--shadow);
+
+  &--flush {
+    padding: 0;
+    overflow: hidden;
+  }
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+
+  &__title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+}
+
+// Page header with a line/mode colour accent bar
+.page-head {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  padding: clamp(20px, 3vw, 32px);
+  padding-top: calc(clamp(20px, 3vw, 32px) + 8px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 8px;
+    background: var(--line);
+  }
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__logo {
+    width: clamp(64px, 12vw, 104px);
+    height: auto;
+    flex: none;
+  }
+
+  &__action {
+    margin-inline-start: auto;
+  }
+
+  &__title {
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+}
+
+// Chips: filter buttons and static tags
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+
+  &:hover {
+    border-color: var(--muted);
+  }
+
+  &[aria-pressed='true'],
+  &[aria-current='page'] {
+    background: var(--line);
+    border-color: var(--line);
+    color: var(--line-ink);
+  }
+
+  &--static {
+    background: var(--surface-2);
+    border-color: transparent;
+    font-weight: 500;
+
+    &:hover {
+      border-color: transparent;
+    }
+  }
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+
+  button {
+    padding: 8px 18px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: capitalize;
+    color: var(--muted);
+    transition: background 0.15s, color 0.15s;
+
+    &[aria-pressed='true'] {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+  }
+}
+
+// Small coloured line label
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--line);
+  color: var(--line-ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+
+  &--plain {
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+}
+
+// Linkable line label (e.g. "Victoria", "38")
+.line-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-transform: capitalize;
+  transition: background 0.15s, transform 0.15s;
+
+  &::before {
+    content: '';
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--line);
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+
+  &:hover {
+    background: color-mix(in srgb, var(--line) 18%, var(--surface-2));
+    transform: translateY(-1px);
+  }
+}
+
+// Bus destination-blind style route number
+.bus-blind {
+  display: inline-grid;
+  place-items: center;
+  min-width: 72px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #111;
+  color: #ffd24a;
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+  box-shadow: inset 0 0 0 2px #2b2b2b, 0 1px 0 rgb(255 255 255 / 0.05);
+  transition: transform 0.15s, box-shadow 0.15s;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 0 0 2px #dc241f, var(--shadow-hover);
+  }
+
+  &--lg {
+    min-width: 120px;
+    padding: 18px 20px;
+    font-size: clamp(2.5rem, 7vw, 3.5rem);
+    line-height: 1;
+
+    &:hover {
+      transform: none;
+      box-shadow: inset 0 0 0 2px #2b2b2b;
+    }
+  }
+}
+
+.blind-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 10px;
+}
+
+// Grid of line tiles on a mode page
+.line-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.line-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 72px;
+  padding: 16px 18px 16px 26px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-weight: 700;
+  font-size: 1.05rem;
+  overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.15s;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 8px;
+    background: var(--line);
+  }
+
+  &__cta {
+    color: var(--muted);
+    transition: transform 0.15s, color 0.15s;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+
+    .line-tile__cta {
+      color: var(--text);
+      transform: translateX(3px);
+    }
+  }
+}
+
+// Reference page
+.ref-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.ref-group h3 {
+  margin-bottom: 8px;
+  font-size: 1rem;
+}
+
+// Loader
+.loader {
+  width: 40px;
+  height: 40px;
+  margin: 32px auto;
+  border-radius: 50%;
+  border: 4px solid var(--surface-2);
+  border-top-color: var(--line);
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// Primary button
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-weight: 700;
+  white-space: nowrap;
+  transition: filter 0.15s, transform 0.15s;
+
+  &:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+  }
+}

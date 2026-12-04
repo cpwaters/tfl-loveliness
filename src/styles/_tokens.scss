@@ -1,0 +1,66 @@
+:root {
+  color-scheme: light dark;
+
+  --font-sans: 'Hanken Grotesk Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-dot: 'Doto Variable', ui-monospace, monospace;
+
+  --brand: #0019a8;
+  --brand-ink: #ffffff;
+
+  --bg: #f3f4f7;
+  --surface: #ffffff;
+  --surface-2: #eceef3;
+  --text: #121826;
+  --muted: #5d6677;
+  --border: #dfe3ea;
+  --focus: #0019a8;
+
+  --good: #0f7b3e;
+  --good-bg: #e3f4ea;
+  --minor: #8a5a00;
+  --minor-bg: #fff2d6;
+  --severe: #b3261e;
+  --severe-bg: #fde4e2;
+  --closed: #5d6677;
+  --closed-bg: #eceef3;
+
+  --radius-lg: 20px;
+  --radius: 14px;
+  --radius-sm: 999px;
+  --shadow: 0 1px 2px rgb(18 24 38 / 0.05), 0 8px 24px -12px rgb(18 24 38 / 0.18);
+  --shadow-hover: 0 2px 4px rgb(18 24 38 / 0.06), 0 16px 32px -12px rgb(18 24 38 / 0.28);
+
+  --sidebar-width: 264px;
+  --topbar-height: 64px;
+  --content-max: 1120px;
+  --gap: clamp(16px, 2.5vw, 28px);
+
+  // Fallback for components that use the line colour.
+  --line: var(--brand);
+  --line-ink: var(--brand-ink);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --brand: #5b7bff;
+    --bg: #0b0f18;
+    --surface: #131a27;
+    --surface-2: #1b2435;
+    --text: #e8ebf2;
+    --muted: #9aa4b6;
+    --border: #263044;
+    --focus: #8ea4ff;
+
+    --good: #6ad79a;
+    --good-bg: #12301f;
+    --minor: #ffc95c;
+    --minor-bg: #33270b;
+    --severe: #ff8a80;
+    --severe-bg: #3a1513;
+    --closed: #9aa4b6;
+    --closed-bg: #1b2435;
+
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+    --shadow-hover: 0 2px 4px rgb(0 0 0 / 0.4), 0 16px 32px -12px rgb(0 0 0 / 0.8);
+  }
+}

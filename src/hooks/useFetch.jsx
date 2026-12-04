@@ -1,18 +1,55 @@
-import React,{ useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
-const useFetch = url => {
-    const [data, setData] = useState(null)
-    const [loading, isLoading] = useState(true)
+const IDLE = { data: null, loading: false, error: null, updatedAt: null }
 
-    useEffect( async () => {
-        const response = await fetch(url);
-        const res = await response.json();
-        setData(res);
-        isLoading(false)
-    }, [url]);
+// Fetch JSON for `url` (pass null to skip). With `refreshMs`, re-fetches on an interval
+// while the tab is visible, keeping the last good data if a refresh fails.
+// `loading` is derived by comparing the URL we have a result for with the one requested.
+const useFetch = (url, { refreshMs } = {}) => {
+  const [result, setResult] = useState({ url: null, data: null, error: null, updatedAt: null })
 
-    return { data, loading }
+  useEffect(() => {
+    if (!url) return undefined
+    let controller
 
+    const load = () => {
+      controller?.abort()
+      controller = new AbortController()
+
+      fetch(url, { signal: controller.signal })
+        .then((response) => {
+          if (!response.ok) throw new Error(`Request failed: ${response.status}`)
+          return response.json()
+        })
+        .then(
+          (data) => setResult({ url, data, error: null, updatedAt: new Date() }),
+          (error) => {
+            if (error.name === 'AbortError') return
+            setResult((prev) => {
+              const same = prev.url === url
+              return { url, data: same ? prev.data : null, error, updatedAt: same ? prev.updatedAt : null }
+            })
+          },
+        )
+    }
+
+    load()
+    const timer = refreshMs
+      ? setInterval(() => {
+          if (!document.hidden) load()
+        }, refreshMs)
+      : undefined
+
+    return () => {
+      controller?.abort()
+      clearInterval(timer)
+    }
+  }, [url, refreshMs])
+
+  if (!url) return IDLE
+
+  const loading = result.url !== url
+  return loading ? { ...IDLE, loading } : { data: result.data, loading, error: result.error, updatedAt: result.updatedAt }
 }
 
-export default useFetch;
+export default useFetch

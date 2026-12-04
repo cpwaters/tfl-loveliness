@@ -1,74 +1,67 @@
-import React,{ useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import LineModeGroups from './lineModeGroups';
-//import * from 'apiFunctions';
+import { Link, useParams } from 'react-router'
+import LineModeGroups from './lineModeGroups'
 import MapEmbed from '../map'
-import Arrivals from '../arrivals/arrivals2'
-//import DepartureBoard from '../departureBoard'
-import ArrivalTime from '../arrivals/arrivalTime'
-import Places from '../places/places'
+import Loader from '../loader'
 import useFetch from '../../hooks/useFetch'
+import { TFL_API, modeLabel } from '../../js/format'
+import { cleanStopName } from '../../js/lines'
 
-const Stop = ({ match }) => {
+const Stop = () => {
+  const { stop: stopCode } = useParams()
+  const { data, loading, error } = useFetch(`${TFL_API}/StopPoint/${stopCode}`)
 
-  const platformMode = match.path
-  const stopName = match.params.id
-  const stopCode = match.params.stop;
+  if (loading) return <Loader label="Loading stop" />
+  if (error || !data) return <p className="notice">Could not load stop “{stopCode}”.</p>
 
-  //console.log(match)
+  const name = cleanStopName(data.commonName)
+  const details = [
+    ['Stop ID', data.id],
+    ['Naptan ID', data.naptanId],
+    ['Hub code', data.hubNaptanCode],
+    ['ICS code', data.icsCode],
+    ['Latitude', data.lat],
+    ['Longitude', data.lon],
+    ['Place type', data.placeType],
+  ].filter(([, value]) => value != null && value !== '')
 
-  const { data, loading } = useFetch(`https://api.tfl.gov.uk/StopPoint/${stopCode}`);
+  return (
+    <>
+      <header className="page-head">
+        <div>
+          <p className="eyebrow">{data.modes?.map(modeLabel).join(' · ') || 'Stop'}</p>
+          <h1 className="page-head__title">{name}</h1>
+        </div>
+        <Link className="button page-head__action" to={`/departureBoards?stop=${stopCode}`}>Live departures</Link>
+      </header>
 
-  useEffect(() => {
-    }, []);
+      <div className="stop-layout">
+        <section className="card card--flush">
+          <MapEmbed lat={data.lat} lon={data.lon} title={name} />
+        </section>
 
-  //console.log(data)
-
-  return(
-    loading ? <div className="loader"></div> :
-      <div className="stops"> 
-        {console.log(data)}
-            <h2>{ data.commonName }{/*  - {data.stopType && data.stopType.replace(/([a-z])([A-Z])/g, '$1 $2') }*/}</h2>  
-            <MapEmbed lat={data.lat} lon={data.lon} />
-
-            {/* <Arrivals platformMode={platformMode} stopName={stopName} stopCode={stopCode}/> */}
-           
-
-            {/* <Places stopCode={stopCode} /> */}
-
-            {/* <Places stopCode={stopCode}/> */}
-            
-            {/* <Timetable stopName={stopName} stopCode={stopCode} /> */}
-
-            <h3>Other services from this stop : </h3>
-            {data && data.lineModeGroups.map(lmg => (
-                <LineModeGroups lat={data.lat} lon={data.lon} key={Math.random()} lmg={lmg} />
-                ))   
-            }
-
-            {/* <ArrivalTime stopCode={stopCode}/> */}
-
-            <div className="stn-info-ftr">
-                <p>Id: { data.id }</p> 
-                <p>Hub Naptan Code: { data.hubNaptanCode }</p> 
-                <p>Naptan Id: { data.naptanId }</p> 
-                <p>ICS Code: { data.icsCode }</p> 
-                <p>Latitude: { data.lat }</p> 
-                <p>Longitude: { data.lon }</p> 
-                <p>Place Type: { data.placeType }</p> 
-                <p>Status: { data.status }</p> 
-                
-                {/* <p>Modes:  { data && data.modes }</p> */}
-            </div>
-            {/* <p>Line Group : </p>{data && data.lineGroup.map(lg => (
-                <LineGroup key={Math.random()} lg={lg} />
-                ))
-            } */}
-            
-           
+        <section className="card">
+          <h2 className="section__title">Services from here</h2>
+          {data.lineModeGroups?.length ? (
+            data.lineModeGroups.map((lmg) => <LineModeGroups key={lmg.modeName} lmg={lmg} />)
+          ) : (
+            <p className="muted">No other services listed.</p>
+          )}
+        </section>
       </div>
-    )
-  
+
+      <details className="card disclosure">
+        <summary>Stop details</summary>
+        <dl className="meta-grid">
+          {details.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+    </>
+  )
 }
 
 export default Stop

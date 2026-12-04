@@ -1,15 +1,12 @@
-import React from 'react'
+const MapEmbed = ({ lat, lon, title = 'Map' }) => (
+  <div className="map">
+    <iframe
+      title={`${title} map`}
+      loading="lazy"
+      referrerPolicy="no-referrer-when-downgrade"
+      src={`https://maps.google.com/maps?q=${lat},${lon}&output=embed`}
+    />
+  </div>
+)
 
-const MapEmbed = ({ lon, lat }) => {
-
-
-    return (
-        <div className="map">
-            <iframe src={`https://maps.google.com/maps?q=${lat},${lon}&output=embed`}></iframe>
-        </div>
-    )
-
-
-}
-
-export default MapEmbed 
+export default MapEmbed

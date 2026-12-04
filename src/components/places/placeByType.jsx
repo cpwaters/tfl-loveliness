@@ -1,34 +1,14 @@
-import React, {useState, useEffect} from 'react'
-import Boroughs from './boroughs'
 import useFetch from '../../hooks/useFetch'
+import { TFL_API } from '../../js/format'
 
 const PlaceByType = ({ types }) => {
+  const { data } = useFetch(`${TFL_API}/Place/Type/${types}`)
 
-    const { data, loading } = useFetch(``);
-
-    const [placeByType, setPlaceByType] = useState(0)
-
-    const url = 'https://api.tfl.gov.uk/'
-    const endpoint = `/Place/Type/${types}`
-
-    useEffect(() => {
-        fetch(url+endpoint)
-        .then(res => {
-          return res.json();
-        })
-        .then(data => {
-            setPlaceByType(data);
-        });
-      }, []);
-
-      console.log(placeByType)
-
-    return ( 
-        <>
-            <p>PlaceByType</p> 
-            <Boroughs />
-        </>
-    );
+  return (
+    <ul>
+      {data?.map((place) => <li key={place.id}>{place.commonName}</li>)}
+    </ul>
+  )
 }
- 
-export default PlaceByType;
+
+export default PlaceByType

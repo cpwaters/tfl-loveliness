@@ -1,99 +1,58 @@
-import React, { useEffect, useState } from 'react';
-import useFetch from '../../hooks/useFetch';
-import Destinations from './destinations';
+import { Link, useSearchParams } from 'react-router'
+import useNow from '../../hooks/useNow'
+import BoardsHeader from './boardsHeader'
+import RailDepartures from './railDepartures'
+import StationSearch from './stationSearch'
+import TflDepartures from './tflDepartures'
 
-const DepartureBoard = ({ destinations }) => {
+const QUICK_PICKS = [
+  [{ stop: '940GZZLUKSX' }, "King's Cross St Pancras"],
+  [{ stop: '940GZZLUOXC' }, 'Oxford Circus'],
+  [{ stop: '910GSTFD' }, 'Stratford'],
+  [{ crs: 'MAN' }, 'Manchester Piccadilly'],
+  [{ crs: 'BHM' }, 'Birmingham New Street'],
+  [{ crs: 'EDB' }, 'Edinburgh'],
+  [{ crs: 'CDF' }, 'Cardiff Central'],
+]
 
-  let destNames = [];
-    const [hasDest, setHasDest] = useState(destNames);
-    const [isLoading, SetIsLoading] = useState();
+const DepartureBoards = () => {
+  const [params, setParams] = useSearchParams()
+  const crs = params.get('crs')?.toUpperCase()
+  const stopId = params.get('stop')
+  const now = useNow()
 
-    /* Clock Logic */
-    const [isClock, setIsClock] = useState();
-    useEffect(() => {
-        setInterval(() => {
-            const time = new Date();
-            let h = time.getHours();
-            let m = time.getMinutes();
-            let s = time.getSeconds();
-            h = h <= 9 ? "0"+h : h ;
-            m = m <= 9 ? "0"+m : m ;
-            s = s <= 9 ? "0"+s : s ;
-            let theClock = `${h}:${m}:${s}`;
-            setIsClock(theClock);
-      },10);
-      },[])
-      
-      const arrivals = [
-        {
-          order: '1st',
-          time: '15:00',
-          destination: 'Hadfield',
-          //destination: 'data && data[0].towards',
-          expected: 'On time'
-        },
-        {
-          order: '2st',
-          time: '17:00',
-          destination: 'Hadfield',
-          expected: '17:11'
-        },
-      ];
-      
-      const arrivalObj = arrivals.map(obj => Object.entries(obj).map(([key,val],i) => <div key={i} className={key}>{val}</div>));
-    
-      // const destinations = [
-      //   'Ashburys',
-      //   'Gorton',
-      //   "Guide Bridge",
-      //   'Flowery Field',
-      //   'Newton for Hyde',
-      //   'Godley',
-      //   'Hattersley',
-      //   'Broadbottom',
-      //   'Dinting',
-      //   'Glossop',
-      //   'Hadfield'
-      // ];
+  const isCurrent = (pick) => (pick.crs ? pick.crs === crs : pick.stop === stopId)
 
-      
+  const controls = (
+    <>
+      <StationSearch onSelect={setParams} />
+      <div className="chip-list" aria-label="Popular stations">
+        {QUICK_PICKS.map(([pick, name]) => (
+          <Link
+            key={name}
+            className="chip"
+            to={`?${new URLSearchParams(pick)}`}
+            aria-current={isCurrent(pick) ? 'page' : undefined}
+          >
+            {name}
+          </Link>
+        ))}
+      </div>
+    </>
+  )
 
+  if (crs) return <RailDepartures key={crs} crs={crs} now={now} controls={controls} />
+  if (stopId) return <TflDepartures key={stopId} stopId={stopId} now={now} controls={controls} />
 
-      // destinations.map((statID, i) => {
-      //   //const { data, loading } = useFetch(`https://api.tfl.gov.uk/stoppoint/${statID}`);
-      //   destNames.push(data);
-      // })
-
-      //console.log(destinations)
-
-      //const {data, loading} = useFetch(`https://api.tfl.gov.uk/stoppoint/${ds}`)
-
-
-      let cad = '';
-      hasDest.map((d,i) => i === 0 ? cad += d : cad += ", " + d);
-  
-    return ( 
-        isLoading ? <div className="loader"></div> :
-        <>
-        <div className="board-frame">
-          <div className="board-frame-inner">
-            <div className="board-screen-outer">
-              <div className="arrival">
-              <div className="singleArrival">{arrivalObj[0]}</div>
-                <div className="callingAtStrip"> 
-                    <div className="callingAt">Calling at: </div>
-                    <div className="callingAtDestinations">{cad}</div>
-                </div>
-                <div className="singleArrival">{arrivalObj[1]}</div>
-              </div>
-              
-              <Destinations destinations={destinations} />
-              <div className="clock">{isClock}</div>
-            </div>
-          </div>
-        </div>
-        </>
-    );
+  return (
+    <>
+      <BoardsHeader
+        title="Departure boards"
+        subtitle="Live departures for every National Rail station in Great Britain, plus London Underground, DLR, Overground, Elizabeth line, tram and bus stops."
+      />
+      {controls}
+    </>
+  )
 }
 
-export default DepartureBoard;
+export default DepartureBoards

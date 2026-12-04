@@ -1,0 +1,104 @@
+// Strip map of the stops on a line
+.diagram {
+  --track: 8px;
+  --dot: 18px;
+  --rail-x: 22px;
+
+  display: flex;
+  flex-direction: column;
+
+  &__stop {
+    position: relative;
+
+    // Track segment
+    &::before {
+      content: '';
+      position: absolute;
+      left: calc(var(--rail-x) - var(--track) / 2);
+      top: 0;
+      bottom: 0;
+      width: var(--track);
+      background: var(--line);
+    }
+
+    &:first-child::before {
+      top: 50%;
+      border-radius: var(--track) var(--track) 0 0;
+    }
+
+    &:last-child::before {
+      bottom: 50%;
+    }
+
+    // Station tick / dot
+    &::after {
+      content: '';
+      position: absolute;
+      left: calc(var(--rail-x) - var(--dot) / 2);
+      top: 50%;
+      width: var(--dot);
+      height: var(--dot);
+      border-radius: 50%;
+      background: var(--surface);
+      border: 4px solid var(--line);
+      transform: translateY(-50%);
+      transition: transform 0.15s;
+    }
+
+    &:first-child::after,
+    &:last-child::after {
+      --dot: 24px;
+      border-width: 6px;
+    }
+
+    &:hover::after {
+      transform: translateY(-50%) scale(1.15);
+    }
+  }
+
+  &__link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    min-height: 52px;
+    padding: 10px 12px 10px calc(var(--rail-x) + 26px);
+    border-radius: 12px;
+    transition: background 0.15s;
+
+    &:hover {
+      background: var(--surface-2);
+    }
+  }
+
+  &__stop:first-child &__name,
+  &__stop:last-child &__name {
+    font-weight: 800;
+    font-size: 1.1rem;
+  }
+
+  &__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+
+  &__letter {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #dc241f;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 800;
+  }
+
+  &__interchanges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+}
