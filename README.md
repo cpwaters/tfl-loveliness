@@ -12,6 +12,9 @@ railway station and bus stop in Great Britain.
   function turns the national timetable into per-stop departure files in Cloud Storage, and
   the `bus` function serves them, adding live estimates for buses that are being tracked.
   London stops use TfL's live predictions instead.
+- **National services** (`/national`) lists every bus and tram service in Great Britain by
+  region, area (NPTG admin area) and operator, with each service's route and stops, and a
+  live map of buses from BODS's GPS positions.
 
 ## Develop
 
@@ -126,6 +129,26 @@ each station is fetched from Darwin at most about three times a minute.
   `expected`, `delayMinutes` and `vehicle`. The response's `live` is `"unavailable"` when
   BODS positions couldn't be fetched (the timetable still shows).
 
+- `GET /api/bus/services?mode=bus|tram`: regions and their areas, with how many services and
+  operators each has. A service is listed in every area holding at least a quarter of its
+  stops; tram and rail stops (national codes starting 9) count towards the area around them.
+- `GET /api/bus/services?mode=bus&area=180`: an area's services grouped by operator
+  (operators publishing under several codes with one name are merged).
+- `GET /api/bus/services/{route id}`: one service, with its usual stops in each direction.
+- `GET /api/bus/vehicles?bbox=minLon,minLat,maxLon,maxLat` (at most 0.8° by 0.5°, optional
+  `mode=bus|tram`) or `?route={route id}`: vehicles reporting a position in the last three
+  minutes, labelled with their service. Cached for 15 seconds.
+- `GET /api/bus/trips/{trip id}?date=YYYYMMDD&lat=..&lon=..&at=ISO time`: where a tapped
+  vehicle is going and how late it is.
+
+### Which modes have live positions
+
+Only buses. BODS carries GPS positions for most local buses in England and some in Wales and
+Scotland. Trams and light rail (Metrolink, West Midlands Metro, Nottingham, Sheffield,
+Edinburgh, Tyne and Wear Metro), coaches and ferries publish none, National Rail's Darwin
+board feed has no train positions, and TfL's arrivals give the Tube only a text location
+("Between Euston and Warren Street"). Tram service pages show the route without vehicles.
+
 ### How live bus times are estimated
 
 BODS publishes each bus's GPS position and which timetabled trip it is running, but not when
@@ -143,6 +166,13 @@ box about 25 km around the stop, shared by nearby stops and cached for 20 second
 - Bus timetables: [Bus Open Data Service](https://data.bus-data.dft.gov.uk/); stop details:
   [NaPTAN](https://beta-naptan.dft.gov.uk/). Both under the
   [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+- Area names: [NPTG](https://www.data.gov.uk/dataset/nptg), Open Government Licence v3.0
+  (`functions/bus/areas.json`).
+- Maps: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, tiles from
+  openstreetmap.org (fine for light use; switch to a commercial tile provider if traffic grows).
+- Operator logos are each operator website's icon, fetched by the browser from Google's
+  favicon service (`src/js/operators.js` maps names to websites). They belong to their
+  operators and are shown only to identify them; unknown operators get an initials badge.
 - Station list: [uk-railway-stations](https://github.com/davwheat/uk-railway-stations),
   available under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/).
 - London data: Powered by TfL Open Data. Contains OS data © Crown copyright and database rights.

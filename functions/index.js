@@ -13,7 +13,10 @@ import { defineBoolean, defineSecret, defineString } from 'firebase-functions/pa
 import { logger } from 'firebase-functions'
 import { finaliseBoard, nearbyStops, scheduledDepartures, searchStops } from './bus/api.js'
 import { buildBusData } from './bus/build.js'
+import { AREAS, REGIONS } from './bus/areas.js'
+import { decodePositions } from './bus/gtfsrt.js'
 import { createVehicleSource, liveEstimates } from './bus/live.js'
+import { MODE_GROUPS, areaServices, labelVehicles, parseBox, serviceDetail, servicesOverview, vehicleTrip } from './bus/network.js'
 import { NotBuiltError, createStore } from './bus/store.js'
 import { tidyBoard } from './darwin.js'
 
@@ -123,6 +126,10 @@ const BUS_DATA_DIR = process.env.BUS_DATA_DIR ?? ''
 const FUNCTIONS_DIR = fileURLToPath(new URL('.', import.meta.url))
 const STOP_IN_PATH = /\/departures\/([0-9A-Za-z]{4,20})\/?$/
 const STOPS_PATH = /\/stops\/?$/
+const SERVICES_PATH = /\/services\/?$/
+const SERVICE_IN_PATH = /\/services\/([\w.:-]{1,80})\/?$/
+const VEHICLES_PATH = /\/vehicles\/?$/
+const TRIP_IN_PATH = /\/trips\/([\w.:-]{1,120})\/?$/
 
 let busStore = null
 const getBusStore = () =>
@@ -130,23 +137,54 @@ const getBusStore = () =>
     ? createStore({ dir: resolve(FUNCTIONS_DIR, BUS_DATA_DIR) })
     : createStore({ bucket: getStorage().bucket() }))
 
+// The BODS GTFS-RT feed, filtered by boundingBox or routeId (it refuses unfiltered requests).
+const fetchBods = async (params) => {
+  const url = new URL(BODS_GTFSRT_URL)
+  for (const [name, value] of Object.entries(params)) url.searchParams.set(name, value)
+  url.searchParams.set('api_key', BODS_API_KEY.value())
+  const response = await fetch(url, { signal: AbortSignal.timeout(8_000) })
+  if (!response.ok) throw new Error(`BODS location feed responded with ${response.status}`)
+  return Buffer.from(await response.arrayBuffer())
+}
+
 let vehicleSource = null
-const getVehicles = (lat, lon) =>
-  (vehicleSource ??= createVehicleSource(async (boundingBox) => {
-    const url = new URL(BODS_GTFSRT_URL)
-    url.searchParams.set('boundingBox', boundingBox)
-    url.searchParams.set('api_key', BODS_API_KEY.value())
-    const response = await fetch(url, { signal: AbortSignal.timeout(8_000) })
-    if (!response.ok) throw new Error(`BODS location feed responded with ${response.status}`)
-    return Buffer.from(await response.arrayBuffer())
-  }))(lat, lon)
+const getVehicles = (lat, lon) => (vehicleSource ??= createVehicleSource((boundingBox) => fetchBods({ boundingBox })))(lat, lon)
+
+// Live map requests, shared between viewers for a few seconds. Boxes are widened to a 0.05°
+// grid so nearby views ask BODS the same question.
+const MAP_TTL_MS = 15_000
+const MAP_CACHE_SIZE = 200
+const mapFeeds = new Map()
+const mapPositions = (params) => {
+  const key = JSON.stringify(params)
+  const hit = mapFeeds.get(key)
+  if (hit && Date.now() - hit.at < MAP_TTL_MS) return hit.positions
+  const positions = fetchBods(params).then(decodePositions)
+  mapFeeds.set(key, { at: Date.now(), positions })
+  positions.catch(() => mapFeeds.delete(key))
+  if (mapFeeds.size > MAP_CACHE_SIZE) mapFeeds.delete(mapFeeds.keys().next().value)
+  return positions
+}
+const gridBox = ({ minLon, minLat, maxLon, maxLat }) => {
+  const down = (n) => (Math.floor(n * 20) / 20).toFixed(2)
+  const up = (n) => (Math.ceil(n * 20) / 20).toFixed(2)
+  return [down(minLon), down(minLat), up(maxLon), up(maxLat)].join(',')
+}
+
+const AREA_DATA = { areas: AREAS, regions: REGIONS }
+const modeGroup = (value) => (value === undefined || value === '' ? 'bus' : MODE_GROUPS[value] ? value : null)
 
 const coordinate = (value, max) => {
   const n = Number(value)
   return value !== undefined && value !== '' && Number.isFinite(n) && Math.abs(n) <= max ? n : null
 }
 
-// GET /api/bus/stops?q=text | ?lat=..&lon=..   and   GET /api/bus/departures/{ATCO code}
+// GET /api/bus/stops?q=text | ?lat=..&lon=..
+// GET /api/bus/departures/{ATCO code}
+// GET /api/bus/services?mode=bus|tram[&area={admin area code}]
+// GET /api/bus/services/{route id}
+// GET /api/bus/vehicles?bbox=minLon,minLat,maxLon,maxLat[&mode=bus|tram] | ?route={route id}
+// GET /api/bus/trips/{trip id}?date=YYYYMMDD&lat=..&lon=..&at=ISO time
 export const bus = onRequest(
   { region: 'europe-west2', secrets: [BODS_API_KEY], memory: '1GiB', maxInstances: 5, timeoutSeconds: 30 },
   async (req, res) => {
@@ -208,7 +246,79 @@ export const bus = onRequest(
         return
       }
 
-      res.status(404).json({ error: 'Use /api/bus/stops?q=... or /api/bus/departures/{stop code}' })
+      if (SERVICES_PATH.test(req.path)) {
+        const group = modeGroup(req.query.mode)
+        if (!group) {
+          res.status(400).json({ error: 'mode must be bus or tram' })
+          return
+        }
+        const services = await store.services()
+        const area = req.query.area === undefined ? null : String(req.query.area)
+        const body = area ? areaServices(services, group, area, AREA_DATA) : servicesOverview(services, group, AREA_DATA)
+        if (!body) {
+          res.set('Cache-Control', 'public, max-age=300')
+          res.status(404).json({ error: `No area with code ${area}` })
+          return
+        }
+        res.set('Cache-Control', 'public, max-age=3600, s-maxage=3600')
+        res.json({ ...body, timetableVersion: services.version })
+        return
+      }
+
+      const routeId = req.path.match(SERVICE_IN_PATH)?.[1]
+      if (routeId) {
+        const services = await store.services()
+        const body = services.routes[routeId] ? serviceDetail(services, routeId, await store.route(routeId), AREA_DATA) : null
+        if (!body) {
+          res.set('Cache-Control', 'public, max-age=300')
+          res.status(404).json({ error: `No service with id ${routeId}` })
+          return
+        }
+        res.set('Cache-Control', 'public, max-age=3600, s-maxage=3600')
+        res.json({ ...body, timetableVersion: services.version })
+        return
+      }
+
+      if (VEHICLES_PATH.test(req.path)) {
+        const now = Date.now()
+        const route = req.query.route === undefined ? null : String(req.query.route)
+        const box = route ? null : parseBox(req.query.bbox)
+        if (route ? !/^[\w.:-]{1,80}$/.test(route) : !box) {
+          res.status(400).json({ error: 'Give route={service id} or bbox=minLon,minLat,maxLon,maxLat (at most 0.8° by 0.5°)' })
+          return
+        }
+        const group = route || !req.query.mode ? null : modeGroup(req.query.mode)
+        const services = await store.services()
+        const positions = await mapPositions(route ? { routeId: route } : { boundingBox: gridBox(box) })
+        res.set('Cache-Control', 'public, max-age=10, s-maxage=10')
+        res.json({ vehicles: labelVehicles(positions, services, now, { group, box }), generatedAt: new Date(now).toISOString() })
+        return
+      }
+
+      const tripId = req.path.match(TRIP_IN_PATH)?.[1]
+      if (tripId) {
+        const date = String(req.query.date ?? '')
+        const lat = coordinate(req.query.lat, 90)
+        const lon = coordinate(req.query.lon, 180)
+        const reportedAt = Date.parse(String(req.query.at ?? ''))
+        if (!/^\d{8}$/.test(date) || lat === null || lon === null || !Number.isFinite(reportedAt)) {
+          res.status(400).json({ error: 'Give date (YYYYMMDD), lat, lon and at (ISO time)' })
+          return
+        }
+        const trip = await store.trip(tripId)
+        if (!trip) {
+          res.set('Cache-Control', 'public, max-age=300')
+          res.status(404).json({ error: `No trip with id ${tripId}` })
+          return
+        }
+        res.set('Cache-Control', 'public, max-age=20, s-maxage=20')
+        res.json(vehicleTrip(trip, date, { lat, lon, reportedAt }))
+        return
+      }
+
+      res.status(404).json({
+        error: 'Use /api/bus/stops, /departures/{stop}, /services, /services/{id}, /vehicles or /trips/{id}',
+      })
     } catch (error) {
       const notBuilt = error instanceof NotBuiltError
       if (!notBuilt) logger.error('Bus request failed', { path: req.path, reason: error.message })

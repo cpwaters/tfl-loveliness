@@ -25,28 +25,44 @@ message VehicleDescriptor { optional string id = 1; optional string label = 2; }
 
 const FeedMessage = protobuf.parse(SCHEMA).root.lookupType('FeedMessage')
 
-// Decodes a GTFS-RT feed into tracked vehicles keyed "{tripId}:{startDate}", the same key the
-// departures use. Skips vehicles without a trip or a position.
-export const decodeVehicles = (buffer) => {
+// Every vehicle in a GTFS-RT feed that has a position:
+// { id, tripId, startDate, routeId, lat, lon, bearing, reportedAt, vehicle }.
+export const decodePositions = (buffer) => {
   const feed = FeedMessage.toObject(FeedMessage.decode(buffer), { longs: Number })
-  const vehicles = new Map()
-  for (const { vehicle } of feed.entity ?? []) {
-    const tripId = vehicle?.trip?.tripId
+  const positions = []
+  for (const { id, vehicle } of feed.entity ?? []) {
     const position = vehicle?.position
-    if (!tripId || !vehicle.trip.startDate || position?.latitude == null || position?.longitude == null) continue
-    const key = `${tripId}:${vehicle.trip.startDate}`
-    const reportedAt = (vehicle.timestamp ?? feed.header?.timestamp ?? 0) * 1000
-    // Keep the newest report if a trip appears twice.
-    if ((vehicles.get(key)?.reportedAt ?? -1) >= reportedAt) continue
-    vehicles.set(key, {
+    if (position?.latitude == null || position?.longitude == null) continue
+    positions.push({
+      id: id ?? null,
+      tripId: vehicle.trip?.tripId || null,
+      startDate: vehicle.trip?.startDate || null,
+      routeId: vehicle.trip?.routeId || null,
       lat: position.latitude,
       lon: position.longitude,
-      reportedAt,
+      bearing: position.bearing ?? null,
+      reportedAt: (vehicle.timestamp ?? feed.header?.timestamp ?? 0) * 1000,
       vehicle: vehicle.vehicle?.label || vehicle.vehicle?.id || null,
     })
   }
+  return positions
+}
+
+// Tracked vehicles keyed "{tripId}:{startDate}", the same key the departures use. Skips
+// vehicles not assigned to a trip.
+export const vehiclesByTrip = (positions) => {
+  const vehicles = new Map()
+  for (const { tripId, startDate, lat, lon, reportedAt, vehicle } of positions) {
+    if (!tripId || !startDate) continue
+    const key = `${tripId}:${startDate}`
+    // Keep the newest report if a trip appears twice.
+    if ((vehicles.get(key)?.reportedAt ?? -1) >= reportedAt) continue
+    vehicles.set(key, { lat, lon, reportedAt, vehicle })
+  }
   return vehicles
 }
+
+export const decodeVehicles = (buffer) => vehiclesByTrip(decodePositions(buffer))
 
 // Encoder for tests.
 export const encodeFeed = (message) => FeedMessage.encode(FeedMessage.fromObject(message)).finish()

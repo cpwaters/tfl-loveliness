@@ -6,9 +6,10 @@ import { finaliseBoard, nearbyStops, prepareIndex, scheduledDepartures, searchSt
 import { buildBusData, modeOf } from './build.js'
 import { serviceMasks } from './calendar.js'
 import { parseCsvLine, parseGtfsTime } from './csv.js'
-import { decodeVehicles, encodeFeed } from './gtfsrt.js'
+import { decodePositions, decodeVehicles, encodeFeed } from './gtfsrt.js'
 import { cellBox, createVehicleSource, estimateDeparture, liveEstimates, locateOnTrip } from './live.js'
-import { CURRENT_PATH, shardOf, shardPath, stopsPath, tripsPath } from './shard.js'
+import { areaServices, labelVehicles, parseBox, serviceDetail, servicesOverview, vehicleTrip } from './network.js'
+import { CURRENT_PATH, ROUTE_SHARDS, routesPath, servicesPath, shardOf, shardPath, stopsPath, tripsPath } from './shard.js'
 import { addDays, londonDate, serviceDayStart } from './time.js'
 
 // A minimal uncompressed zip, enough for the streaming reader.
@@ -104,7 +105,7 @@ const build = async () => {
     files,
     json,
     shard: (id) => json(shardPath(current.version, shardOf(id))),
-    tripStops: (id) => json(tripsPath(current.version, shardOf(id))).trips[id] ?? null,
+    tripStops: (id) => json(tripsPath(current.version, shardOf(id))).trips[id]?.s ?? null,
   }
 }
 
@@ -182,10 +183,12 @@ test('builds per-stop departures for the next three days', async () => {
   const index = json(stopsPath(current.version))
   assert.deepEqual(index.stops.map((s) => s[0]).sort(), ['S1', 'S2', 'S3'])
 
-  // Each trip's stops in order, with position and time, for live estimates.
-  assert.deepEqual(json(tripsPath(current.version, shardOf('T1'))).trips.T1, [
-    53.48068, -2.23536, 29100 + 300, 53.482, -2.24, 29700, 53.485, -2.239, 30000,
-  ])
+  // Each trip's route, destination and stops in order (position and time), for live estimates.
+  assert.deepEqual(json(tripsPath(current.version, shardOf('T1'))).trips.T1, {
+    r: 'R1',
+    h: 'Shudehill',
+    s: [53.48068, -2.23536, 29100 + 300, 53.482, -2.24, 29700, 53.485, -2.239, 30000],
+  })
   assert.deepEqual(index.stops.find((s) => s[0] === 'S1')[6], ['33', 'Yellow Line'])
 })
 
@@ -352,4 +355,182 @@ test('shows a journey published under several trip ids once, preferring the live
   const estimates = new Map([['B:20261207', { passed: false, expected: at + 60_000, delay: 60, vehicle: 'X' }]])
   const board = finaliseBoard(scheduled, estimates, now)
   assert.deepEqual(board.departures.map((d) => [d.tripId, d.live]), [['C', false], ['B', true]])
+})
+
+// A town service crossing from Greater Manchester (180) into Lancashire (250), and a tram whose
+// stops have national codes (940) but sit in Manchester.
+const NETWORK_GTFS = {
+  'agency.txt': 'agency_id,agency_name,agency_noc\nOP1,"Stagecoach Manchester",SCMN\nOP2,"Bee Network",BNSM\nOP3,"Metrolink",MET\n',
+  'stops.txt': [
+    'stop_id,stop_name,stop_lat,stop_lon',
+    '1800BNIN0A1,"Bolton Interchange",53.5770,-2.4280',
+    '1800BN00001,"Moss Bank",53.6000,-2.4300',
+    '1800BN00002,"Egerton",53.6300,-2.4350',
+    '2500DCL0001,"Darwen Circus",53.6980,-2.4610',
+    '2500DCL0002,"Blackburn Bus Station",53.7480,-2.4820',
+    '9400ZZMAPGD1,"Piccadilly Gardens",53.48068,-2.23536',
+    '9400ZZMAVIC1,"Victoria",53.48770,-2.24260',
+    '1800EB00001,"Piccadilly Gardens Stop D",53.48100,-2.23600',
+  ].join('\n'),
+  'routes.txt': 'route_id,agency_id,route_short_name,route_long_name,route_type\nR1,OP1,"1","",3\nR2,OP2,"X1","",3\nR3,OP3,"","Yellow Line",0\nR4,OP2,"501","",3\n',
+  'calendar.txt': 'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\nD,1,1,1,1,1,1,1,20260101,20271231\n',
+  'trips.txt': [
+    'route_id,service_id,trip_id,trip_headsign,direction_id',
+    'R1,D,N1,"Blackburn",0',
+    'R1,D,N2,"Blackburn",0',
+    'R1,D,N3,"Egerton",0',
+    'R1,D,S1,"Bolton",1',
+    'R2,D,X1,"Egerton",',
+    'R3,D,M1,"Victoria",0',
+    'R4,D,C1,"Bolton",0',
+  ].join('\n'),
+  'stop_times.txt': [
+    'trip_id,arrival_time,departure_time,stop_id,stop_sequence',
+    ...['N1', 'N2'].flatMap((t, n) =>
+      ['1800BNIN0A1', '1800BN00001', '1800BN00002', '2500DCL0001', '2500DCL0002'].map((stop, i) => `${t},0${7 + n}:${10 + i * 5}:00,0${7 + n}:${10 + i * 5}:00,${stop},${i + 1}`),
+    ),
+    'N3,09:10:00,09:10:00,1800BNIN0A1,1',
+    'N3,09:20:00,09:20:00,1800BN00002,2',
+    ...['2500DCL0002', '2500DCL0001', '1800BN00002', '1800BN00001', '1800BNIN0A1'].map((stop, i) => `S1,10:${10 + i * 5}:00,10:${10 + i * 5}:00,${stop},${i + 1}`),
+    'X1,11:00:00,11:00:00,1800BNIN0A1,1',
+    'X1,11:20:00,11:20:00,1800BN00002,2',
+    'M1,12:00:00,12:00:00,9400ZZMAPGD1,1',
+    'M1,12:04:00,12:04:00,9400ZZMAVIC1,2',
+    'C1,13:00:00,13:00:00,1800BNIN0A1,1',
+    'C1,13:10:00,13:10:00,1800BN00001,2',
+    'C1,13:20:00,13:20:00,1800BN00002,3',
+    'C1,13:30:00,13:30:00,1800BNIN0A1,4',
+  ].join('\n'),
+}
+
+const NETWORK_NAPTAN = [
+  'ATCOCode,CommonName,Indicator,LocalityName,Status',
+  '1800BNIN0A1,Bolton Interchange,Stand A1,Bolton,active',
+  '2500DCL0002,Blackburn Bus Station,Stand 4,Blackburn,active',
+].join('\n')
+
+const buildNetwork = async () => {
+  const files = new Map()
+  const current = await buildBusData({
+    openGtfs: () => makeZip(NETWORK_GTFS),
+    openNaptan: () => Readable.from([NETWORK_NAPTAN]),
+    write: async (path, data) => files.set(path, data),
+    now: NOW,
+  })
+  const json = (path) => JSON.parse(gunzipSync(files.get(path)))
+  return {
+    current,
+    services: json(servicesPath(current.version)),
+    route: (id) => json(routesPath(current.version, shardOf(id, ROUTE_SHARDS))).routes[id] ?? null,
+  }
+}
+
+const AREA_DATA = {
+  areas: { 180: { name: 'Greater Manchester', region: 'NW' }, 250: { name: 'Lancashire', region: 'NW' }, 940: { name: 'National - National Tram', region: 'GB', national: true } },
+  regions: { NW: 'North West', GB: 'Great Britain' },
+}
+
+test('summarises each service: operator, areas, ends and trips today', async () => {
+  const { services } = await buildNetwork()
+  assert.deepEqual(services.operators.OP1, ['Stagecoach Manchester', 'SCMN'])
+  // 3 of the 5 stops are in Greater Manchester, 2 in Lancashire: listed under both.
+  assert.deepEqual(services.routes.R1, ['1', 'OP1', 'bus', ['180', '250'], 'Bolton', 'Blackburn', 4, 0])
+  assert.deepEqual(services.routes.R2, ['X1', 'OP2', 'bus', ['180'], 'Bolton', 'Egerton', 1, 0])
+  // A circular service: from Bolton round to the furthest point, Egerton.
+  assert.deepEqual(services.routes.R4.slice(4), ['Bolton Interchange', 'Egerton', 1, 1])
+  // Tram stops have national codes; the tram takes the area of the bus stops around them.
+  assert.deepEqual(services.routes.R3, ['Yellow Line', 'OP3', 'tram', ['180'], 'Piccadilly Gardens', 'Victoria', 1, 0])
+})
+
+test("stores each direction's usual stops", async () => {
+  const { route } = await buildNetwork()
+  const [outbound, inbound] = route('R1')
+  // The busier of the two outbound patterns (two trips against one short working).
+  assert.deepEqual(outbound.slice(0, 3), ['0', 'Blackburn', 3])
+  assert.deepEqual(outbound[3].map((s) => s[0]), ['1800BNIN0A1', '1800BN00001', '1800BN00002', '2500DCL0001', '2500DCL0002'])
+  assert.deepEqual(outbound[3][0], ['1800BNIN0A1', 'Bolton Interchange', 'Stand A1', 'Bolton', 53.577, -2.428])
+  assert.deepEqual(inbound.slice(0, 3), ['1', 'Bolton', 1])
+  assert.equal(route('nope'), null)
+})
+
+test('lists areas by region, and services by operator', async () => {
+  const { services, route } = await buildNetwork()
+  const overview = servicesOverview(services, 'bus', AREA_DATA)
+  assert.equal(overview.services, 3)
+  assert.deepEqual(overview.regions, [
+    {
+      code: 'NW',
+      name: 'North West',
+      areas: [
+        { code: '180', name: 'Greater Manchester', services: 3, operators: 2 },
+        { code: '250', name: 'Lancashire', services: 1, operators: 1 },
+      ],
+    },
+  ])
+  assert.deepEqual(servicesOverview(services, 'tram', AREA_DATA).regions[0].areas, [
+    { code: '180', name: 'Greater Manchester', services: 1, operators: 1 },
+  ])
+
+  const area = areaServices(services, 'bus', '180', AREA_DATA)
+  assert.deepEqual(area.area, { code: '180', name: 'Greater Manchester', region: { code: 'NW', name: 'North West' } })
+  assert.deepEqual(area.operators.map((o) => [o.name, o.codes, o.services.map((s) => s.line)]), [
+    ['Bee Network', ['BNSM'], ['501', 'X1']],
+    ['Stagecoach Manchester', ['SCMN'], ['1']],
+  ])
+  assert.deepEqual(area.operators[1].services[0].areas, [{ code: '250', name: 'Lancashire' }])
+  assert.equal(areaServices(services, 'bus', '940', AREA_DATA), null)
+  assert.equal(areaServices(services, 'bus', '999', AREA_DATA), null)
+
+  const detail = serviceDetail(services, 'R1', route('R1'), AREA_DATA)
+  assert.equal(detail.operator.name, 'Stagecoach Manchester')
+  assert.equal(detail.group, 'bus')
+  assert.deepEqual(detail.directions.map((d) => [d.destination, d.stops.length]), [['Blackburn', 5], ['Bolton', 5]])
+  assert.equal(detail.directions[0].stops[0].locality, 'Bolton')
+})
+
+test('labels live vehicles with their service and leaves out stale or unknown ones', async () => {
+  const { services } = await buildNetwork()
+  const now = Date.UTC(2026, 11, 7, 8, 12)
+  const at = Math.floor(now / 1000) - 30
+  const feed = encodeFeed({
+    header: { gtfsRealtimeVersion: '2.0', timestamp: at },
+    entity: [
+      { id: 'a', vehicle: { trip: { tripId: 'N2', startDate: '20261207', routeId: 'R1' }, position: { latitude: 53.6, longitude: -2.43, bearing: 10 }, timestamp: at, vehicle: { label: 'SK16GXM' } } },
+      { id: 'b', vehicle: { trip: { routeId: 'R2' }, position: { latitude: 53.58, longitude: -2.43 }, timestamp: at } },
+      { id: 'c', vehicle: { trip: { tripId: 'Q', startDate: '20261207', routeId: 'UNKNOWN' }, position: { latitude: 53.6, longitude: -2.43 }, timestamp: at } },
+      { id: 'd', vehicle: { trip: { tripId: 'N1', startDate: '20261207', routeId: 'R1' }, position: { latitude: 53.6, longitude: -2.43 }, timestamp: at - 600 } },
+    ],
+  })
+  const positions = decodePositions(feed)
+  assert.equal(positions.length, 4)
+  assert.equal(positions[1].tripId, null)
+
+  const vehicles = labelVehicles(positions, services, now)
+  assert.deepEqual(vehicles.map((v) => [v.id, v.line, v.operator, v.bearing, v.vehicle]), [
+    ['N2:20261207', '1', 'Stagecoach Manchester', 10, 'SK16GXM'],
+    ['b', 'X1', 'Bee Network', null, null],
+  ])
+  const box = parseBox('-2.5,53.59,-2.4,53.7')
+  assert.deepEqual(labelVehicles(positions, services, now, { box }).map((v) => v.id), ['N2:20261207'])
+  assert.deepEqual(labelVehicles(positions, services, now, { group: 'tram' }), [])
+})
+
+test('only accepts small map boxes in Great Britain', () => {
+  assert.deepEqual(parseBox('-2.3,53.4,-2.1,53.6'), { minLon: -2.3, minLat: 53.4, maxLon: -2.1, maxLat: 53.6 })
+  assert.equal(parseBox('-2.3,53.4,-1,53.6'), null) // too wide
+  assert.equal(parseBox('-2.1,53.4,-2.3,53.6'), null) // back to front
+  assert.equal(parseBox('10,53.4,10.1,53.6'), null) // not in GB
+  assert.equal(parseBox('nope'), null)
+})
+
+test('a tapped vehicle shows where it is going and how late it is', () => {
+  const trip = { r: 'R1', h: 'Blackburn', s: [53.577, -2.428, 7 * 3600, 53.6, -2.43, 7 * 3600 + 600] }
+  // Halfway along at 07:08: 3 minutes late.
+  const reportedAt = Date.UTC(2026, 11, 7, 7, 8)
+  assert.deepEqual(vehicleTrip(trip, '20261207', { lat: 53.5885, lon: -2.429, reportedAt }), {
+    destination: 'Blackburn',
+    routeId: 'R1',
+    delayMinutes: 3,
+  })
+  assert.equal(vehicleTrip(trip, '20261207', { lat: 54, lon: -2, reportedAt }).delayMinutes, null)
 })

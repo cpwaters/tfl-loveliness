@@ -3,13 +3,28 @@ import { promisify } from 'node:util'
 import yauzl from 'yauzl'
 import { serviceMasks } from './calendar.js'
 import { eachRow, parseGtfsTime } from './csv.js'
-import { CURRENT_PATH, FORMAT, SHARDS, shardOf, shardPath, stopsPath, tripsPath } from './shard.js'
+import { buildServices } from './services.js'
+import {
+  CURRENT_PATH,
+  FORMAT,
+  ROUTE_SHARDS,
+  SHARDS,
+  routesPath,
+  servicesPath,
+  shardOf,
+  shardPath,
+  stopsPath,
+  tripsPath,
+} from './shard.js'
 import { addDays, londonDate } from './time.js'
 
 // Turns the BODS GTFS timetable (and NaPTAN stop details) into the files the bus API serves:
 //   bus/{version}/stops.json.gz               every served stop, for search
 //   bus/{version}/departures/{shard}.json.gz  each stop's departures for the next three days
-//   bus/{version}/trips/{shard}.json.gz       each trip's stops (position and time), for live times
+//   bus/{version}/trips/{shard}.json.gz       each trip's route, destination and stops (position and
+//                                             time), for live times and the live map
+//   bus/{version}/services.json.gz            every route: operator, mode, areas, ends
+//   bus/{version}/routes/{shard}.json.gz      each route's stops in each direction
 //   bus/current.json                          points at the newest complete version
 // Three days are kept so the boards still work if one nightly build fails.
 export const DAYS = 3
@@ -96,6 +111,7 @@ export const readNaptan = async (stream) => {
 // `source` is the path of a GTFS zip, or a Buffer holding one.
 export const readGtfs = async (source, dates, log = () => {}) => {
   const agencies = new Map()
+  const nocs = new Map()
   const routes = new Map()
   const stops = []
   const stopIndex = new Map()
@@ -117,7 +133,10 @@ export const readGtfs = async (source, dates, log = () => {}) => {
   let feedVersion = null
 
   const handlers = {
-    'agency.txt': (row, c) => agencies.set(row[c.agency_id], row[c.agency_name]),
+    'agency.txt': (row, c) => {
+      agencies.set(row[c.agency_id], row[c.agency_name])
+      nocs.set(row[c.agency_id], row[c.agency_noc] ?? '')
+    },
     'routes.txt': (row, c) =>
       routes.set(row[c.route_id], {
         line: row[c.route_short_name] || row[c.route_long_name] || '',
@@ -137,7 +156,13 @@ export const readGtfs = async (source, dates, log = () => {}) => {
       const mask = masks.get(row[c.service_id]) ?? 0
       if (!mask) return // not running in the next few days
       tripIndex.set(row[c.trip_id], trips.length)
-      trips.push({ id: row[c.trip_id], route: row[c.route_id], headsign: row[c.trip_headsign] ?? '', mask })
+      trips.push({
+        id: row[c.trip_id],
+        route: row[c.route_id],
+        headsign: row[c.trip_headsign] ?? '',
+        direction: row[c.direction_id] ?? '',
+        mask,
+      })
     },
     'stop_times.txt': (row, c) => {
       const stop = stopIndex.get(row[c.stop_id])
@@ -185,7 +210,7 @@ export const readGtfs = async (source, dates, log = () => {}) => {
     zip.close()
   }
 
-  return { agencies, routes, stops, trips, times, lastSeq, lastStop, served, feedVersion }
+  return { agencies, nocs, routes, stops, trips, times, lastSeq, lastStop, served, feedVersion }
 }
 
 const round = (n) => Math.round(n * 1e5) / 1e5
@@ -195,7 +220,7 @@ const byLine = (a, b) => a.localeCompare(b, 'en', { numeric: true })
 
 // Yields { path, data } for every output file except current.json.
 export function* buildFiles(feed, naptan, { dates, version }) {
-  const { agencies, routes, stops, trips, times, lastSeq, lastStop, served } = feed
+  const { agencies, nocs, routes, stops, trips, times, lastSeq, lastStop, served } = feed
   const n = times.trip.length
   const trip = times.trip.data
   const stop = times.stop.data
@@ -239,10 +264,13 @@ export function* buildFiles(feed, naptan, { dates, version }) {
     return [stops[s].name || info?.name || stops[s].id, info?.indicator ?? '', info?.locality ?? '', round(stops[s].lat), round(stops[s].lon)]
   }
 
+  const stopsOf = (t) => Array.from(tripOrder.subarray(tripStart[t], tripStart[t + 1]), (i) => stop[i])
+  const place = (s) => naptan.get(stops[s].id)?.locality || stops[s].name
+  const destinationOf = (t) => trips[t].headsign || stops[lastStop[t]]?.name || ''
+
   const tripRow = (t) => {
     const route = routes.get(trips[t].route) ?? { line: '', agency: '', mode: 'bus' }
-    const destination = trips[t].headsign || stops[lastStop[t]]?.name || ''
-    return [route.line, destination, agencies.get(route.agency) ?? '', route.mode, trips[t].id]
+    return [route.line, destinationOf(t), agencies.get(route.agency) ?? '', route.mode, trips[t].id]
   }
 
   const byShard = Array.from({ length: SHARDS }, () => [])
@@ -284,7 +312,29 @@ export function* buildFiles(feed, naptan, { dates, version }) {
     yield { path: shardPath(version, shard), data: gzipSync(JSON.stringify(body)) }
   }
 
-  // Trips: [lat, lon, seconds, lat, lon, seconds, ...] for every stop, in order.
+  // Services: a summary of every route, then each route's stops per direction.
+  const services = buildServices({ feed, tripStart, tripOrder, stopsOf, place })
+  const operators = {}
+  const summary = {}
+  const routesByShard = Array.from({ length: ROUTE_SHARDS }, () => ({}))
+  for (const [routeId, service] of services) {
+    operators[service.agency] ??= [agencies.get(service.agency) ?? '', nocs.get(service.agency) ?? '']
+    const { line, agency, mode, areas, from, to, tripsToday, circular } = service
+    summary[routeId] = [line, agency, mode, areas, from, to, tripsToday, circular ? 1 : 0]
+    routesByShard[shardOf(routeId, ROUTE_SHARDS)][routeId] = service.directions.map(({ direction, destination, trips: count, stops: list }) => [
+      direction,
+      destination,
+      count,
+      list.map((s) => [stops[s].id, ...meta(s)]),
+    ])
+  }
+  yield { path: servicesPath(version), data: gzipSync(JSON.stringify({ format: FORMAT, version, dates, operators, routes: summary })) }
+  for (let shard = 0; shard < ROUTE_SHARDS; shard++) {
+    const body = { format: FORMAT, version, routes: routesByShard[shard] }
+    yield { path: routesPath(version, shard), data: gzipSync(JSON.stringify(body)) }
+  }
+
+  // Trips: route id, destination and [lat, lon, seconds, lat, lon, seconds, ...] for every stop.
   const tripsByShard = Array.from({ length: SHARDS }, () => [])
   for (let t = 0; t < trips.length; t++) tripsByShard[shardOf(trips[t].id)].push(t)
   for (let shard = 0; shard < SHARDS; shard++) {
@@ -295,7 +345,7 @@ export function* buildFiles(feed, naptan, { dates, version }) {
         const i = tripOrder[k]
         flat.push(round(stops[stop[i]].lat), round(stops[stop[i]].lon), secs[i])
       }
-      shardTrips[trips[t].id] = flat
+      shardTrips[trips[t].id] = { r: trips[t].route, h: destinationOf(t), s: flat }
     }
     yield { path: tripsPath(version, shard), data: gzipSync(JSON.stringify({ format: FORMAT, version, trips: shardTrips })) }
   }
@@ -333,9 +383,9 @@ export const buildBusData = async ({ openGtfs, openNaptan, write, afterGtfs, now
     bytes += data.length
     await write(path, data)
   })
-  log(`Wrote ${2 * SHARDS + 1} files (${(bytes / 1048576).toFixed(1)} MB) in ${((Date.now() - started) / 1000).toFixed(1)}s`)
+  log(`Wrote ${2 * SHARDS + ROUTE_SHARDS + 2} files (${(bytes / 1048576).toFixed(1)} MB) in ${((Date.now() - started) / 1000).toFixed(1)}s`)
 
-  const current = { format: FORMAT, version, shards: SHARDS, dates, feedVersion: feed.feedVersion, builtAt: new Date(now).toISOString() }
+  const current = { format: FORMAT, version, shards: SHARDS, routeShards: ROUTE_SHARDS, dates, feedVersion: feed.feedVersion, builtAt: new Date(now).toISOString() }
   await write(CURRENT_PATH, Buffer.from(JSON.stringify(current)))
   return current
 }

@@ -1,0 +1,494 @@
+// National services: areas, operators, services and the live map.
+
+.national-tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+
+  a {
+    padding: 8px 18px;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--muted);
+    transition: background 0.15s, color 0.15s;
+
+    &:hover {
+      color: var(--text);
+    }
+
+    &.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+  }
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+// A neutral message (.notice is for errors).
+.note {
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.national-credit a,
+.crumbs a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+
+  > * + *::before {
+    content: '›';
+    padding-inline: 8px;
+    text-decoration: none;
+    display: inline-block;
+  }
+}
+
+// Area list
+.area-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.area-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+
+  &:hover {
+    border-color: var(--brand);
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-1px);
+  }
+
+  &__name {
+    font-weight: 700;
+  }
+
+  &__meta {
+    font-size: 0.85rem;
+  }
+}
+
+// Search box
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &__label {
+    font-weight: 700;
+  }
+
+  &__input {
+    width: 100%;
+    max-width: 480px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+
+    &:focus-visible {
+      border-color: var(--focus);
+    }
+  }
+}
+
+// Operator logos and badges
+.operator-logo {
+  --size: 44px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 10px;
+  background: var(--operator);
+  color: var(--operator-ink);
+  font-weight: 800;
+  font-size: calc(var(--size) * 0.38);
+  letter-spacing: -0.02em;
+  overflow: hidden;
+
+  &--sm {
+    --size: 22px;
+    border-radius: 5px;
+  }
+
+  &--image {
+    padding: calc(var(--size) * 0.12);
+    background: #fff;
+    border: 1px solid var(--border);
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+.service-badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 3.2em;
+  padding: 0.35em 0.5em;
+  border-radius: 8px;
+  background: var(--operator);
+  color: var(--operator-ink);
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+
+  &--long {
+    max-width: 9em;
+    font-size: 0.85em;
+  }
+
+  &--lg {
+    font-size: 1.15rem;
+  }
+
+  &--xl {
+    min-width: 2.6em;
+    padding: 0.3em 0.45em;
+    border-radius: 14px;
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+  }
+}
+
+// Area page: operators and their services
+.operator {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  &__name {
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+}
+
+.service-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 4px 12px;
+}
+
+.service-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  transition: background 0.15s;
+
+  &:hover {
+    background: var(--surface-2);
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__ends {
+    font-weight: 600;
+  }
+
+  &__go {
+    margin-inline-start: auto;
+    color: var(--muted);
+  }
+}
+
+// Service page
+.service-head {
+  > .service-badge {
+    align-self: flex-start;
+  }
+
+  &__operator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__title {
+    font-size: clamp(1.4rem, 3.4vw, 2.1rem);
+  }
+}
+
+.service-layout {
+  display: grid;
+  gap: var(--gap);
+  align-items: start;
+
+  @media (min-width: 960px) {
+    grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr);
+  }
+}
+
+.service-map {
+  @media (min-width: 960px) {
+    position: sticky;
+    top: calc(var(--topbar-height) + 16px);
+  }
+
+  &__status {
+    padding: 10px 16px 12px;
+  }
+}
+
+.service-stops {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+// Stops drawn on a line, like a route diagram
+.stop-line {
+  margin-top: 8px;
+
+  li {
+    position: relative;
+    padding-inline-start: 28px;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 8px;
+      width: 4px;
+      background: var(--line);
+    }
+
+    &:first-child::before {
+      top: 50%;
+    }
+
+    &:last-child::before {
+      bottom: 50%;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      inset-inline-start: 3px;
+      width: 14px;
+      height: 14px;
+      translate: 0 -50%;
+      border: 3px solid var(--line);
+      border-radius: 50%;
+      background: var(--surface);
+    }
+  }
+
+  &__stop {
+    display: flex;
+    flex-direction: column;
+    padding: 7px 10px;
+    border-radius: 10px;
+
+    &:hover {
+      background: var(--surface-2);
+    }
+  }
+
+  &__name {
+    font-weight: 600;
+  }
+}
+
+// Maps
+.live-map {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+  }
+
+  &__frame {
+    position: relative;
+    // Keeps Leaflet's own stacking (z-index 400+) below the sticky top bar.
+    isolation: isolate;
+  }
+}
+
+.transit-map {
+  height: min(70vh, 640px);
+  min-height: 320px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+
+  .service-map & {
+    border-radius: 0;
+    height: min(60vh, 560px);
+  }
+
+  &.leaflet-container {
+    font: inherit;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .transit-map .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+  }
+}
+
+// Live vehicle marker: service number in the operator's colour, with a wedge showing its heading.
+.vehicle-icon {
+  background: none;
+  border: 0;
+}
+
+.vehicle {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 22px;
+  padding: 0 5px;
+  translate: -50% -50%;
+  border: 2px solid #fff;
+  border-radius: 7px;
+  background: var(--operator);
+  color: var(--operator-ink);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+  cursor: pointer;
+
+  &--selected {
+    outline: 3px solid var(--text);
+    scale: 1.2;
+  }
+
+  &__heading {
+    position: absolute;
+    inset: -11px;
+    pointer-events: none;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      translate: -50% 0;
+      border: 6px solid transparent;
+      border-top: 0;
+      border-bottom: 8px solid var(--operator);
+      filter: drop-shadow(0 -1px 0 #fff);
+    }
+  }
+
+  &__line {
+    position: relative;
+  }
+}
+
+.vehicle-card {
+  position: absolute;
+  z-index: 1000;
+  inset: auto 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 360px;
+  padding: 14px 16px;
+
+  @media (min-width: 640px) {
+    inset: 12px auto auto 12px;
+  }
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  &__title {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  &__operator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__close {
+    margin-inline-start: auto;
+    padding: 4px 10px;
+  }
+
+  &__facts {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 14px;
+    font-size: 0.9rem;
+
+    dt {
+      color: var(--muted);
+    }
+
+    dd {
+      font-weight: 600;
+    }
+
+    .late {
+      color: var(--severe);
+    }
+  }
+}
+
+.content > .segmented {
+  align-self: flex-start;
+  flex-wrap: wrap;
+}
