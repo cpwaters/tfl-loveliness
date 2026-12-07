@@ -4,6 +4,7 @@ import Navbar from './components/navbar'
 import Modes from './components/modes/modes'
 import Reference from './components/reference/reference'
 import DepartureBoards from './components/departureBoard/departureBoards'
+import FavouriteBoards from './components/departureBoard/favouriteBoards'
 import NationalArea from './components/national/nationalArea'
 import NationalService from './components/national/nationalService'
 import LiveMap from './components/national/liveMap'
@@ -32,6 +33,7 @@ const App = () => {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/departureBoards" element={<DepartureBoards />} />
+            <Route path="/favourites" element={<FavouriteBoards />} />
             <Route path="/live" element={<LiveMap />} />
             <Route path="/service/:routeId" element={<NationalService />} />
 

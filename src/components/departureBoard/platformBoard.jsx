@@ -17,7 +17,9 @@ const DepartureRow = ({ departure, index, now }) => (
   </div>
 )
 
-const PlatformBoard = ({ stopId, station, platform, departures, now, fullscreen }) => {
+// `boardId`, `showStation`, `favourite` and `tools` are passed on to BoardFrame (the id defaults to
+// the platform).
+const PlatformBoard = ({ stopId, station, platform, departures, now, fullscreen, boardId, showStation, favourite, tools }) => {
   const [next, ...rest] = departures.slice(0, ROWS)
 
   const sequenceUrl = next ? `${TFL_API}/Line/${next.lineId}/Route/Sequence/all` : null
@@ -28,17 +30,22 @@ const PlatformBoard = ({ stopId, station, platform, departures, now, fullscreen 
 
   return (
     <BoardFrame
-      id={platform}
+      id={boardId ?? platform}
       label={platform}
       station={station}
+      showStation={showStation}
       heading={platform}
+      favourite={favourite}
       fullscreen={fullscreen}
       aside={
-        <div className="platform__lines">
-          {lines.map((d) => (
-            <span key={d.lineId} className="pill" style={lineStyle(d.lineId, d.modeName)}>{d.lineName}</span>
-          ))}
-        </div>
+        <>
+          <div className="platform__lines">
+            {lines.map((d) => (
+              <span key={d.lineId} className="pill" style={lineStyle(d.lineId, d.modeName)}>{d.lineName}</span>
+            ))}
+          </div>
+          {tools}
+        </>
       }
     >
       <div className="board">

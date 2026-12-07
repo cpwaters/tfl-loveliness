@@ -498,3 +498,92 @@
     text-decoration: underline;
   }
 }
+
+// Favourite boards: the star, moving between full-screen boards, and the favourites page.
+.platform__star {
+  svg {
+    stroke-width: 1.8;
+  }
+
+  &--on {
+    color: #c98a00;
+
+    svg {
+      fill: #f5b301;
+    }
+  }
+}
+
+a.platform__toggle {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.platform__toggle:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.favourite-tools {
+  display: flex;
+  gap: 6px;
+}
+
+.platform--full .favourite-tools {
+  display: none;
+}
+
+.platform__position {
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #9aa0aa;
+  white-space: nowrap;
+}
+
+.platform__step {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 64px;
+  border: 0;
+  border-radius: 12px;
+  background: rgb(28 30 35 / 0.55);
+  color: #f2f3f5;
+  transform: translateY(-50%);
+  opacity: 0.6;
+  transition: opacity 0.15s, background 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+    background: rgb(42 45 51 / 0.9);
+  }
+
+  &--back {
+    left: 4px;
+  }
+
+  &--next {
+    right: 4px;
+  }
+
+  svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.board__message {
+  padding: 1.5em 0.5em;
+  text-align: center;
+  opacity: 0.8;
+}

@@ -34,6 +34,19 @@
   color: #fff;
   box-shadow: 0 1px 0 rgb(255 255 255 / 0.06);
 
+  &__count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.4em;
+    margin-left: 6px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #f5b301;
+    color: #111;
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
   &__links {
     display: flex;
     gap: 4px;
