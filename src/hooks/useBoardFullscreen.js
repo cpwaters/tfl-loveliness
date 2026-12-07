@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import useMediaQuery from './useMediaQuery'
 
 // A phone held sideways: a landscape viewport too short for the normal page.
@@ -7,8 +7,9 @@ export const PHONE_LANDSCAPE = '(orientation: landscape) and (max-height: 500px)
 // An upright touch screen, where a full-screen board is shown turned sideways (_board.scss).
 export const BOARD_TURNED = '(orientation: portrait) and (pointer: coarse)'
 
-// How long the slide between boards takes (matches .platform--enter/leave in _board.scss).
-const SLIDE_MS = 300
+// How long changing board takes (matches .platform--enter/leave/fade in _board.scss): a slide,
+// or a fade, where the old board's information fades out and then the new board's fades in.
+const TRANSITION_MS = { slide: 300, fade: 600 }
 
 const inPhoneLandscape = () => window.matchMedia(PHONE_LANDSCAPE).matches
 
@@ -21,18 +22,24 @@ const inPhoneLandscape = () => window.matchMedia(PHONE_LANDSCAPE).matches
 // - With more than one board, `step(1)` / `step(-1)` move to the next or previous one (swipe,
 //   arrow keys or the arrows on the board; see BoardFrame). For that to work in real full
 //   screen, pass `containerRef`, a ref to an element holding all the boards: it is what goes
-//   full screen, and the selected board covers it.
-export default function useBoardFullscreen(boardIds, containerRef) {
+//   full screen, and the selected board covers it. `step(1, 'fade')` fades instead of sliding.
+// - `onClose` is called whenever the full-screen board is closed, however that happens.
+export default function useBoardFullscreen(boardIds, { containerRef, onClose } = {}) {
   const landscape = useMediaQuery(PHONE_LANDSCAPE)
   const [selected, setSelected] = useState(null)
   // Closed while sideways: stays closed until the phone is turned upright again.
   const [dismissed, setDismissed] = useState(false)
-  // The slide in progress after stepping: the board sliding out, and which way.
+  // The change of board in progress after stepping: the board going, which way, and how.
   const [slide, setSlide] = useState(null)
+  const onCloseRef = useRef(onClose)
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
 
   useEffect(() => {
     if (!slide) return undefined
-    const timer = setTimeout(() => setSlide(null), SLIDE_MS)
+    const timer = setTimeout(() => setSlide(null), TRANSITION_MS[slide.kind])
     return () => clearTimeout(timer)
   }, [slide])
 
@@ -47,6 +54,7 @@ export default function useBoardFullscreen(boardIds, containerRef) {
 
   const close = useCallback(() => {
     setSelected(null)
+    onCloseRef.current?.()
     if (inPhoneLandscape()) setDismissed(true)
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
   }, [])
@@ -81,10 +89,10 @@ export default function useBoardFullscreen(boardIds, containerRef) {
 
   // Wraps around at either end. The new board slides in from that side as the old one slides out.
   const step = useCallback(
-    (delta) => {
+    (delta, kind = 'slide') => {
       const id = delta > 0 ? nextId : previousId
       if (!id) return
-      setSlide({ from: activeId, direction: delta > 0 ? 'next' : 'back' })
+      setSlide({ from: activeId, direction: delta > 0 ? 'next' : 'back', kind })
       setSelected(id)
     },
     [nextId, previousId, activeId],
@@ -101,5 +109,6 @@ export default function useBoardFullscreen(boardIds, containerRef) {
     count,
     leavingId: sliding?.from ?? null,
     slideDirection: sliding?.direction ?? null,
+    transition: sliding?.kind ?? null,
   }
 }

@@ -1,12 +1,14 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import useBoardFullscreen from '../../hooks/useBoardFullscreen'
+import useBoardLoop from '../../hooks/useBoardLoop'
 import useFavourites, { favouritePath } from '../../hooks/useFavourites'
 import useFetch from '../../hooks/useFetch'
 import useNow from '../../hooks/useNow'
 import { TFL_API } from '../../js/format'
 import { REFRESH_MS, groupByPlatform, upcomingBusDepartures } from '../../js/departures'
 import BoardFrame from './boardFrame'
+import { LoopBar, LoopTools } from './boardLoop'
 import BoardsHeader from './boardsHeader'
 import { BusBoard } from './busDepartures'
 import PlatformBoard from './platformBoard'
@@ -77,6 +79,7 @@ const TflFavourite = ({ favourite, now, frame }) => {
       favourite={favourite}
       fullscreen={frame.fullscreen}
       tools={frame.aside}
+      fullTools={frame.fullTools}
     />
   )
 }
@@ -97,22 +100,43 @@ const BusFavourite = ({ favourite, now, frame }) => {
 
 const BOARDS = { rail: RailFavourite, tfl: TflFavourite, bus: BusFavourite }
 
-// Every starred board, live. Open one full screen, then swipe or use the arrows to go through them.
+// Every starred board, live. Open one full screen, then swipe or use the arrows to go through
+// them, or loop through them on a timer.
 const FavouriteBoards = () => {
   const { favourites } = useFavourites()
   const now = useNow()
   const boardsRef = useRef(null)
+  const [looping, setLooping] = useState(false)
   const fullscreen = useBoardFullscreen(
     favourites.map((f) => f.key),
-    boardsRef,
+    { containerRef: boardsRef, onClose: () => setLooping(false) },
+  )
+  const loop = useBoardLoop(fullscreen, looping)
+
+  // Runs in the tap's handler, so the browser allows full screen.
+  const startLoop = () => {
+    setLooping(true)
+    if (!fullscreen.activeId) fullscreen.open(favourites[0].key)
+  }
+
+  const loopTools = (
+    <LoopTools
+      playing={loop.playing}
+      onToggle={() => setLooping(!looping)}
+      seconds={loop.seconds}
+      onSeconds={loop.setSeconds}
+    />
   )
 
   return (
     <>
       <BoardsHeader
         title="Favourite boards"
-        subtitle="The boards you’ve starred, live. Open one full screen, then swipe or use the arrow keys to move between them."
+        subtitle="The boards you’ve starred, live. Open one full screen, then swipe or use the arrow keys to move between them, or loop through them."
       />
+      {favourites.length > 0 && (
+        <LoopBar seconds={loop.seconds} onSeconds={loop.setSeconds} onStart={startLoop} disabled={favourites.length < 2} />
+      )}
       {favourites.length === 0 && (
         <p className="note">
           No favourites yet. Open a station or stop on <Link to="/departureBoards">Live departures</Link> and tap the star
@@ -132,6 +156,7 @@ const FavouriteBoards = () => {
             favourite,
             fullscreen,
             aside: <Tools favourite={favourite} first={i === 0} last={i === favourites.length - 1} />,
+            fullTools: favourites.length > 1 && loopTools,
           }
           return <Board key={favourite.key} favourite={favourite} now={now} frame={frame} />
         })}

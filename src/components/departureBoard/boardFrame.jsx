@@ -50,16 +50,19 @@ const SWIPE_PX = 50
 // A titled departure board that can fill the screen. `fullscreen` comes from useBoardFullscreen.
 // With `favourite` (a board description, see useFavourites) it has a star to keep it as a
 // favourite. With `showStation` the station name is shown before the heading all the time,
-// not only when full screen.
-const BoardFrame = ({ id, label, station, showStation, heading, aside, favourite, fullscreen, children }) => {
+// not only when full screen. `fullTools` are extra controls shown only when full screen.
+const BoardFrame = ({ id, label, station, showStation, heading, aside, fullTools, favourite, fullscreen, children }) => {
   const ref = useRef(null)
   const touch = useRef(null)
   const full = fullscreen.activeId === id
-  const { open, close, step, index, count, slideDirection } = fullscreen
+  const { open, close, step, index, count, slideDirection, transition } = fullscreen
   const canStep = full && count > 1
   // Sliding out after a step to another board: still covering the screen until it has gone.
   const leaving = fullscreen.leavingId === id
-  const motion = slideDirection && (full ? ` platform--enter-${slideDirection}` : leaving ? ` platform--leave-${slideDirection}` : '')
+  const motion =
+    transition === 'fade'
+      ? full ? ' platform--fade-in' : leaving ? ' platform--fade-out' : ''
+      : slideDirection && (full ? ` platform--enter-${slideDirection}` : leaving ? ` platform--leave-${slideDirection}` : '')
 
   useEffect(() => {
     if (!full) return undefined
@@ -120,6 +123,7 @@ const BoardFrame = ({ id, label, station, showStation, heading, aside, favourite
         </h2>
         <div className="platform__tools">
           {aside}
+          {full && fullTools}
           {canStep && (
             <span className="platform__position" aria-live="polite">
               {index + 1} / {count}

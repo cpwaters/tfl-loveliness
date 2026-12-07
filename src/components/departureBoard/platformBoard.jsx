@@ -17,9 +17,9 @@ const DepartureRow = ({ departure, index, now }) => (
   </div>
 )
 
-// `boardId`, `showStation`, `favourite` and `tools` are passed on to BoardFrame (the id defaults to
+// `boardId`, `showStation`, `favourite`, `tools` and `fullTools` are passed on to BoardFrame (the id defaults to
 // the platform).
-const PlatformBoard = ({ stopId, station, platform, departures, now, fullscreen, boardId, showStation, favourite, tools }) => {
+const PlatformBoard = ({ stopId, station, platform, departures, now, fullscreen, boardId, showStation, favourite, tools, fullTools }) => {
   const [next, ...rest] = departures.slice(0, ROWS)
 
   const sequenceUrl = next ? `${TFL_API}/Line/${next.lineId}/Route/Sequence/all` : null
@@ -36,6 +36,7 @@ const PlatformBoard = ({ stopId, station, platform, departures, now, fullscreen,
       showStation={showStation}
       heading={platform}
       favourite={favourite}
+      fullTools={fullTools}
       fullscreen={fullscreen}
       aside={
         <>

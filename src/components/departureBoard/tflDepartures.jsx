@@ -18,7 +18,7 @@ const TflDepartures = ({ stopId, now, controls }) => {
   const boardsRef = useRef(null)
   const fullscreen = useBoardFullscreen(
     platforms.map(([platform]) => platform),
-    boardsRef,
+    { containerRef: boardsRef },
   )
   const stationName = stop ? cleanStopName(stop.commonName) : undefined
 
