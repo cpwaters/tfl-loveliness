@@ -37,6 +37,9 @@
   &__links {
     display: flex;
     gap: 4px;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
 
     margin-inline-start: -12px;
 

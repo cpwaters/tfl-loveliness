@@ -6,7 +6,7 @@ import { serviceDayStart } from './time.js'
 // compare that with where the timetable says it should be by now, and carry the delay forward.
 
 export const STALE_MS = 3 * 60_000 // ignore positions older than this (parked, lost signal)
-const MAX_OFF_ROUTE_M = 400 // further than this from the route: can't place the bus
+export const MAX_OFF_ROUTE_M = 400 // further than this from the route: can't place the bus
 const SCHEDULE_PENALTY_M_PER_S = 0.25 // tie-break for routes that pass the same spot twice
 const MAX_EARLY_S = 120 // buses mostly wait at timing points, so cap how early we predict
 const PASSED_M = 30 // this far beyond the stop (allowing for GPS error), the bus has left

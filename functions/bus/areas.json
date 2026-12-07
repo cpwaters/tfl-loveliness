@@ -1,0 +1,625 @@
+{
+ "source": "NPTG (National Public Transport Gazetteer), Department for Transport, Open Government Licence v3.0. AtcoAreaCode is the first three characters of every NaPTAN stop code.",
+ "regions": {
+  "EA": "East Anglia",
+  "EM": "East Midlands",
+  "GB": "Great Britain",
+  "L": "London",
+  "NE": "North East",
+  "NW": "North West",
+  "S": "Scotland",
+  "SE": "South East",
+  "SW": "South West",
+  "W": "Wales",
+  "WM": "West Midlands",
+  "Y": "Yorkshire"
+ },
+ "areas": {
+  "050": {
+   "name": "Cambridgeshire",
+   "region": "EA"
+  },
+  "290": {
+   "name": "Norfolk",
+   "region": "EA"
+  },
+  "390": {
+   "name": "Suffolk",
+   "region": "EA"
+  },
+  "109": {
+   "name": "Derby",
+   "region": "EM"
+  },
+  "100": {
+   "name": "Derbyshire",
+   "region": "EM"
+  },
+  "269": {
+   "name": "Leicester",
+   "region": "EM"
+  },
+  "260": {
+   "name": "Leicestershire",
+   "region": "EM"
+  },
+  "270": {
+   "name": "Lincolnshire",
+   "region": "EM"
+  },
+  "228": {
+   "name": "North East Lincolnshire",
+   "region": "EM"
+  },
+  "227": {
+   "name": "North Lincolnshire",
+   "region": "EM"
+  },
+  "305": {
+   "name": "North Northamptonshire",
+   "region": "EM"
+  },
+  "339": {
+   "name": "Nottingham",
+   "region": "EM"
+  },
+  "330": {
+   "name": "Nottinghamshire",
+   "region": "EM"
+  },
+  "059": {
+   "name": "Peterborough",
+   "region": "EM"
+  },
+  "268": {
+   "name": "Rutland",
+   "region": "EM"
+  },
+  "300": {
+   "name": "West Northamptonshire",
+   "region": "EM"
+  },
+  "945": {
+   "name": "National - Automated People Mover",
+   "region": "GB",
+   "national": true
+  },
+  "920": {
+   "name": "National - National Air",
+   "region": "GB",
+   "national": true
+  },
+  "900": {
+   "name": "National - National Coach",
+   "region": "GB",
+   "national": true
+  },
+  "930": {
+   "name": "National - National Ferry",
+   "region": "GB",
+   "national": true
+  },
+  "910": {
+   "name": "National - National Rail",
+   "region": "GB",
+   "national": true
+  },
+  "940": {
+   "name": "National - National Tram",
+   "region": "GB",
+   "national": true
+  },
+  "490": {
+   "name": "Greater London",
+   "region": "L"
+  },
+  "076": {
+   "name": "Darlington",
+   "region": "NE"
+  },
+  "130": {
+   "name": "Durham",
+   "region": "NE"
+  },
+  "075": {
+   "name": "Hartlepool",
+   "region": "NE"
+  },
+  "079": {
+   "name": "Middlesbrough",
+   "region": "NE"
+  },
+  "310": {
+   "name": "Northumberland",
+   "region": "NE"
+  },
+  "078": {
+   "name": "Redcar & Cleveland",
+   "region": "NE"
+  },
+  "077": {
+   "name": "Stockton-on-Tees",
+   "region": "NE"
+  },
+  "410": {
+   "name": "Tyne & Wear",
+   "region": "NE"
+  },
+  "258": {
+   "name": "Blackburn with Darwen",
+   "region": "NW"
+  },
+  "259": {
+   "name": "Blackpool",
+   "region": "NW"
+  },
+  "060": {
+   "name": "Cheshire East",
+   "region": "NW"
+  },
+  "061": {
+   "name": "Cheshire West & Chester",
+   "region": "NW"
+  },
+  "090": {
+   "name": "Cumbria",
+   "region": "NW"
+  },
+  "180": {
+   "name": "Greater Manchester",
+   "region": "NW"
+  },
+  "068": {
+   "name": "Halton",
+   "region": "NW"
+  },
+  "250": {
+   "name": "Lancashire",
+   "region": "NW"
+  },
+  "280": {
+   "name": "Merseyside",
+   "region": "NW"
+  },
+  "069": {
+   "name": "Warrington",
+   "region": "NW"
+  },
+  "639": {
+   "name": "Aberdeen",
+   "region": "S"
+  },
+  "630": {
+   "name": "Aberdeenshire",
+   "region": "S"
+  },
+  "649": {
+   "name": "Angus",
+   "region": "S"
+  },
+  "607": {
+   "name": "Argyll & Bute",
+   "region": "S"
+  },
+  "668": {
+   "name": "Clackmannanshire",
+   "region": "S"
+  },
+  "680": {
+   "name": "Dumfries & Galloway",
+   "region": "S"
+  },
+  "640": {
+   "name": "Dundee",
+   "region": "S"
+  },
+  "618": {
+   "name": "East Ayrshire",
+   "region": "S"
+  },
+  "611": {
+   "name": "East Dunbartonshire",
+   "region": "S"
+  },
+  "627": {
+   "name": "East Lothian",
+   "region": "S"
+  },
+  "612": {
+   "name": "East Renfrewshire",
+   "region": "S"
+  },
+  "620": {
+   "name": "Edinburgh",
+   "region": "S"
+  },
+  "669": {
+   "name": "Falkirk",
+   "region": "S"
+  },
+  "650": {
+   "name": "Fife",
+   "region": "S"
+  },
+  "609": {
+   "name": "Glasgow",
+   "region": "S"
+  },
+  "670": {
+   "name": "Highland",
+   "region": "S"
+  },
+  "613": {
+   "name": "Inverclyde",
+   "region": "S"
+  },
+  "628": {
+   "name": "Midlothian",
+   "region": "S"
+  },
+  "638": {
+   "name": "Moray",
+   "region": "S"
+  },
+  "617": {
+   "name": "North Ayrshire",
+   "region": "S"
+  },
+  "616": {
+   "name": "North Lanarkshire",
+   "region": "S"
+  },
+  "602": {
+   "name": "Orkney Islands",
+   "region": "S"
+  },
+  "648": {
+   "name": "Perth & Kinross",
+   "region": "S"
+  },
+  "614": {
+   "name": "Renfrewshire",
+   "region": "S"
+  },
+  "690": {
+   "name": "Scottish Borders",
+   "region": "S"
+  },
+  "603": {
+   "name": "Shetland Islands",
+   "region": "S"
+  },
+  "619": {
+   "name": "South Ayrshire",
+   "region": "S"
+  },
+  "615": {
+   "name": "South Lanarkshire",
+   "region": "S"
+  },
+  "660": {
+   "name": "Stirling",
+   "region": "S"
+  },
+  "608": {
+   "name": "West Dunbartonshire",
+   "region": "S"
+  },
+  "629": {
+   "name": "West Lothian",
+   "region": "S"
+  },
+  "601": {
+   "name": "Western Isles",
+   "region": "S"
+  },
+  "020": {
+   "name": "Bedford",
+   "region": "SE"
+  },
+  "038": {
+   "name": "Bracknell Forest",
+   "region": "SE"
+  },
+  "149": {
+   "name": "Brighton and Hove",
+   "region": "SE"
+  },
+  "040": {
+   "name": "Buckinghamshire",
+   "region": "SE"
+  },
+  "021": {
+   "name": "Central Bedfordshire",
+   "region": "SE"
+  },
+  "140": {
+   "name": "East Sussex",
+   "region": "SE"
+  },
+  "150": {
+   "name": "Essex",
+   "region": "SE"
+  },
+  "210": {
+   "name": "Hertfordshire",
+   "region": "SE"
+  },
+  "240": {
+   "name": "Kent",
+   "region": "SE"
+  },
+  "029": {
+   "name": "Luton",
+   "region": "SE"
+  },
+  "249": {
+   "name": "Medway",
+   "region": "SE"
+  },
+  "049": {
+   "name": "Milton Keynes",
+   "region": "SE"
+  },
+  "340": {
+   "name": "Oxfordshire",
+   "region": "SE"
+  },
+  "039": {
+   "name": "Reading",
+   "region": "SE"
+  },
+  "037": {
+   "name": "Slough",
+   "region": "SE"
+  },
+  "158": {
+   "name": "Southend-on-Sea",
+   "region": "SE"
+  },
+  "400": {
+   "name": "Surrey",
+   "region": "SE"
+  },
+  "159": {
+   "name": "Thurrock",
+   "region": "SE"
+  },
+  "030": {
+   "name": "West Berkshire",
+   "region": "SE"
+  },
+  "440": {
+   "name": "West Sussex",
+   "region": "SE"
+  },
+  "036": {
+   "name": "Windsor & Maidenhead",
+   "region": "SE"
+  },
+  "035": {
+   "name": "Wokingham",
+   "region": "SE"
+  },
+  "018": {
+   "name": "Bath & North East Somerset",
+   "region": "SW"
+  },
+  "129": {
+   "name": "Bournemouth",
+   "region": "SW"
+  },
+  "010": {
+   "name": "Bristol",
+   "region": "SW"
+  },
+  "080": {
+   "name": "Cornwall",
+   "region": "SW"
+  },
+  "110": {
+   "name": "Devon",
+   "region": "SW"
+  },
+  "120": {
+   "name": "Dorset",
+   "region": "SW"
+  },
+  "160": {
+   "name": "Gloucestershire",
+   "region": "SW"
+  },
+  "190": {
+   "name": "Hampshire",
+   "region": "SW"
+  },
+  "230": {
+   "name": "Isle of Wight",
+   "region": "SW"
+  },
+  "019": {
+   "name": "North Somerset",
+   "region": "SW"
+  },
+  "118": {
+   "name": "Plymouth",
+   "region": "SW"
+  },
+  "128": {
+   "name": "Poole",
+   "region": "SW"
+  },
+  "199": {
+   "name": "Portsmouth",
+   "region": "SW"
+  },
+  "360": {
+   "name": "Somerset",
+   "region": "SW"
+  },
+  "017": {
+   "name": "South Gloucestershire",
+   "region": "SW"
+  },
+  "198": {
+   "name": "Southampton",
+   "region": "SW"
+  },
+  "468": {
+   "name": "Swindon",
+   "region": "SW"
+  },
+  "119": {
+   "name": "Torbay",
+   "region": "SW"
+  },
+  "460": {
+   "name": "Wiltshire",
+   "region": "SW"
+  },
+  "532": {
+   "name": "Blaenau Gwent",
+   "region": "W"
+  },
+  "551": {
+   "name": "Bridgend",
+   "region": "W"
+  },
+  "554": {
+   "name": "Caerphilly",
+   "region": "W"
+  },
+  "571": {
+   "name": "Cardiff",
+   "region": "W"
+  },
+  "522": {
+   "name": "Carmarthenshire",
+   "region": "W"
+  },
+  "523": {
+   "name": "Ceredigion",
+   "region": "W"
+  },
+  "513": {
+   "name": "Conwy",
+   "region": "W"
+  },
+  "511": {
+   "name": "Denbighshire",
+   "region": "W"
+  },
+  "512": {
+   "name": "Flintshire",
+   "region": "W"
+  },
+  "540": {
+   "name": "Gwynedd",
+   "region": "W"
+  },
+  "541": {
+   "name": "Isle of Anglesey",
+   "region": "W"
+  },
+  "553": {
+   "name": "Merthyr Tydfil",
+   "region": "W"
+  },
+  "533": {
+   "name": "Monmouthshire",
+   "region": "W"
+  },
+  "582": {
+   "name": "Neath Port Talbot",
+   "region": "W"
+  },
+  "531": {
+   "name": "Newport",
+   "region": "W"
+  },
+  "521": {
+   "name": "Pembrokeshire",
+   "region": "W"
+  },
+  "561": {
+   "name": "Powys",
+   "region": "W"
+  },
+  "552": {
+   "name": "Rhondda Cynon Taff",
+   "region": "W"
+  },
+  "581": {
+   "name": "Swansea",
+   "region": "W"
+  },
+  "534": {
+   "name": "Torfaen",
+   "region": "W"
+  },
+  "572": {
+   "name": "Vale of Glamorgan",
+   "region": "W"
+  },
+  "514": {
+   "name": "Wrexham",
+   "region": "W"
+  },
+  "209": {
+   "name": "Herefordshire",
+   "region": "WM"
+  },
+  "350": {
+   "name": "Shropshire",
+   "region": "WM"
+  },
+  "380": {
+   "name": "Staffordshire",
+   "region": "WM"
+  },
+  "389": {
+   "name": "Stoke-on-Trent",
+   "region": "WM"
+  },
+  "359": {
+   "name": "Telford & Wrekin",
+   "region": "WM"
+  },
+  "420": {
+   "name": "Warwickshire",
+   "region": "WM"
+  },
+  "430": {
+   "name": "West Midlands",
+   "region": "WM"
+  },
+  "200": {
+   "name": "Worcestershire",
+   "region": "WM"
+  },
+  "220": {
+   "name": "East Riding of Yorkshire",
+   "region": "Y"
+  },
+  "229": {
+   "name": "Kingston upon Hull",
+   "region": "Y"
+  },
+  "320": {
+   "name": "North Yorkshire",
+   "region": "Y"
+  },
+  "370": {
+   "name": "South Yorkshire",
+   "region": "Y"
+  },
+  "450": {
+   "name": "West Yorkshire",
+   "region": "Y"
+  },
+  "329": {
+   "name": "York",
+   "region": "Y"
+  }
+ }
+}

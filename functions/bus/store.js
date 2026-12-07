@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { prepareIndex } from './api.js'
-import { CURRENT_PATH, FORMAT, shardOf, shardPath, stopsPath, tripsPath } from './shard.js'
+import { CURRENT_PATH, FORMAT, routesPath, servicesPath, shardOf, shardPath, stopsPath, tripsPath } from './shard.js'
 
 const CURRENT_TTL_MS = 5 * 60_000
 const MAX_CACHED_FILES = 400
@@ -22,6 +22,7 @@ export const createStore = ({ dir, bucket }) => {
   let current = null
   let currentAt = 0
   let index = null
+  let services = null
   const files = new Map()
 
   // Parsed files by path, least recently used dropped first.
@@ -69,11 +70,30 @@ export const createStore = ({ dir, bucket }) => {
       return readCached(shardPath(version, shardOf(stopId, count)))
     },
 
-    // A trip's stops as [lat, lon, seconds, ...], or null if the build has no such trip.
-    async tripStops(tripId) {
+    // A trip as { r: route id, h: destination, s: [lat, lon, seconds, ...] }, or null if the build
+    // has no such trip.
+    async trip(tripId) {
       const { version, shards: count } = await getCurrent()
       const file = await readCached(tripsPath(version, shardOf(tripId, count)))
       return file.trips[tripId] ?? null
+    },
+
+    async tripStops(tripId) {
+      return (await this.trip(tripId))?.s ?? null
+    },
+
+    // { dates, operators: { id: [name, noc] }, routes: { id: [line, operator, mode, areas, from, to, tripsToday] } }
+    async services() {
+      const { version } = await getCurrent()
+      if (services?.version !== version) services = await readJson(servicesPath(version))
+      return services
+    },
+
+    // A route's directions as [[direction, destination, trips, stops], ...], or null.
+    async route(routeId) {
+      const { version, routeShards } = await getCurrent()
+      const file = await readCached(routesPath(version, shardOf(routeId, routeShards)))
+      return file.routes[routeId] ?? null
     },
   }
 }
