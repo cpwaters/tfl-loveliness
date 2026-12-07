@@ -1,5 +1,6 @@
 import useFetch from '../../hooks/useFetch'
 import BoardFrame from './boardFrame'
+import Marquee from './marquee'
 import { TFL_API } from '../../js/format'
 import { callingPoints, dueLabel, formatTime, secondsUntil } from '../../js/departures'
 import { cleanStopName, lineStyle } from '../../js/lines'
@@ -46,9 +47,7 @@ const PlatformBoard = ({ stopId, station, platform, departures, now, fullscreen 
           {calling.length > 0 && (
             <div className="board__calling">
               <span className="board__calling-label">Calling at:</span>
-              <span className="board__marquee">
-                <span>{calling.join(', ')}.</span>
-              </span>
+              <Marquee text={`${calling.join(', ')}.`} />
             </div>
           )}
           {rest.map((departure, i) => (

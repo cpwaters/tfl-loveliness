@@ -1,7 +1,10 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, NavLink, useParams } from 'react-router'
 import Loader from '../loader'
 import useFetch from '../../hooks/useFetch'
+import usePlaces from '../../hooks/usePlaces'
+import { areaPath, regionPath, servicePath } from '../../js/regions'
+import DataCredit from '../regions/dataCredit'
 import LineBadge from './lineBadge'
 import OperatorLogo from './operatorLogo'
 import { MODES, serviceEnds, tripsLabel } from './places'
@@ -11,14 +14,14 @@ const matches = (service, words) => {
   return words.every((word) => text.includes(word))
 }
 
-// One area's services, grouped by operator.
-const NationalArea = () => {
-  const { mode, area } = useParams()
+// One area's bus or tram services, grouped by operator.
+const NationalArea = ({ region, mode }) => {
+  const { area } = useParams()
   const [query, setQuery] = useState('')
   const known = MODES[mode]
-  const { data, loading, error } = useFetch(known ? `/api/bus/services?mode=${mode}&area=${encodeURIComponent(area)}` : null)
-
-  if (!known) return <p className="notice">Unknown mode “{mode}”. Choose Bus or Tram.</p>
+  const { data, loading, error } = useFetch(`/api/bus/services?mode=${mode}&area=${encodeURIComponent(area)}`)
+  const { areasOf } = usePlaces()
+  const hasTrams = mode === 'tram' || Boolean(areasOf(region.code).find((a) => a.code === area)?.tram)
 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   const operators = (data?.operators ?? [])
@@ -33,16 +36,16 @@ const NationalArea = () => {
   return (
     <>
       <nav className="crumbs" aria-label="Breadcrumb">
-        <Link to={`/national/${mode}`}>{known.label} services</Link>
-        {data && <span>{data.area.region.name}</span>}
+        <Link to="/">Great Britain</Link>
+        <Link to={regionPath(region)}>{region.name}</Link>
       </nav>
       {loading && <Loader label="Loading services" />}
       {error && <p className="notice">Could not load this area: {error.message}</p>}
       {data && (
         <>
-          <header className="page-head">
+          <header className="page-head" style={{ '--line': region.colour }}>
             <div>
-              <p className="eyebrow">{data.area.region.name}</p>
+              <p className="eyebrow">{region.name}</p>
               <h1 className="page-head__title">{data.area.name}</h1>
               <p className="muted">
                 {data.operators.reduce((n, o) => n + o.services.length, 0)} {known.label.toLowerCase()} services from{' '}
@@ -50,6 +53,16 @@ const NationalArea = () => {
               </p>
             </div>
           </header>
+
+          {hasTrams && (
+            <nav className="national-tabs" aria-label="Mode">
+              {Object.entries(MODES).map(([key, { label }]) => (
+                <NavLink key={key} to={areaPath(region, area, key)} end>
+                  {label}
+                </NavLink>
+              ))}
+            </nav>
+          )}
 
           {data.operators.length > 0 && (
             <label className="field">
@@ -82,7 +95,7 @@ const NationalArea = () => {
               <ul className="service-list">
                 {operator.shown.map((service) => (
                   <li key={service.id}>
-                    <Link className="service-row" to={`/national/service/${encodeURIComponent(service.id)}`}>
+                    <Link className="service-row" to={servicePath(service.id)}>
                       <LineBadge line={service.line} operator={operator.name} />
                       <span className="service-row__body">
                         <span className="service-row__ends">{serviceEnds(service)}</span>
@@ -102,6 +115,7 @@ const NationalArea = () => {
           ))}
         </>
       )}
+      <DataCredit />
     </>
   )
 }

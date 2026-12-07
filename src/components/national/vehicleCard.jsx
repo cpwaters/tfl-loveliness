@@ -4,6 +4,7 @@ import useNow from '../../hooks/useNow'
 import LineBadge from './lineBadge'
 import OperatorLogo from './operatorLogo'
 import { placeName } from './places'
+import { servicePath } from '../../js/regions'
 
 const ago = (iso, now) => {
   const seconds = Math.max(0, Math.round((now - Date.parse(iso)) / 1000))
@@ -63,7 +64,7 @@ const VehicleCard = ({ vehicle, onClose, showServiceLink = true }) => {
         )}
       </dl>
       {showServiceLink && (
-        <Link className="button" to={`/national/service/${encodeURIComponent(vehicle.routeId)}`}>
+        <Link className="button" to={servicePath(vehicle.routeId)}>
           Route and stops
         </Link>
       )}
