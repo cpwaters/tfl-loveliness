@@ -7,6 +7,9 @@ export const PHONE_LANDSCAPE = '(orientation: landscape) and (max-height: 500px)
 // An upright touch screen, where a full-screen board is shown turned sideways (_board.scss).
 export const BOARD_TURNED = '(orientation: portrait) and (pointer: coarse)'
 
+// How long the slide between boards takes (matches .platform--enter/leave in _board.scss).
+const SLIDE_MS = 300
+
 const inPhoneLandscape = () => window.matchMedia(PHONE_LANDSCAPE).matches
 
 // Decides which departure board, if any, fills the screen.
@@ -24,6 +27,14 @@ export default function useBoardFullscreen(boardIds, containerRef) {
   const [selected, setSelected] = useState(null)
   // Closed while sideways: stays closed until the phone is turned upright again.
   const [dismissed, setDismissed] = useState(false)
+  // The slide in progress after stepping: the board sliding out, and which way.
+  const [slide, setSlide] = useState(null)
+
+  useEffect(() => {
+    if (!slide) return undefined
+    const timer = setTimeout(() => setSlide(null), SLIDE_MS)
+    return () => clearTimeout(timer)
+  }, [slide])
 
   useEffect(() => {
     const mql = window.matchMedia(PHONE_LANDSCAPE)
@@ -68,14 +79,27 @@ export default function useBoardFullscreen(boardIds, containerRef) {
   const nextId = count > 1 && index >= 0 ? boardIds[(index + 1) % count] : null
   const previousId = count > 1 && index >= 0 ? boardIds[(index - 1 + count) % count] : null
 
-  // Wraps around at either end.
+  // Wraps around at either end. The new board slides in from that side as the old one slides out.
   const step = useCallback(
     (delta) => {
       const id = delta > 0 ? nextId : previousId
-      if (id) setSelected(id)
+      if (!id) return
+      setSlide({ from: activeId, direction: delta > 0 ? 'next' : 'back' })
+      setSelected(id)
     },
-    [nextId, previousId],
+    [nextId, previousId, activeId],
   )
 
-  return { activeId, open, close, step, index, count }
+  const sliding = slide && slide.from !== activeId && boardIds.includes(slide.from) ? slide : null
+
+  return {
+    activeId,
+    open,
+    close,
+    step,
+    index,
+    count,
+    leavingId: sliding?.from ?? null,
+    slideDirection: sliding?.direction ?? null,
+  }
 }

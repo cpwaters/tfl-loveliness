@@ -55,8 +55,11 @@ const BoardFrame = ({ id, label, station, showStation, heading, aside, favourite
   const ref = useRef(null)
   const touch = useRef(null)
   const full = fullscreen.activeId === id
-  const { open, close, step, index, count } = fullscreen
+  const { open, close, step, index, count, slideDirection } = fullscreen
   const canStep = full && count > 1
+  // Sliding out after a step to another board: still covering the screen until it has gone.
+  const leaving = fullscreen.leavingId === id
+  const motion = slideDirection && (full ? ` platform--enter-${slideDirection}` : leaving ? ` platform--leave-${slideDirection}` : '')
 
   useEffect(() => {
     if (!full) return undefined
@@ -104,8 +107,9 @@ const BoardFrame = ({ id, label, station, showStation, heading, aside, favourite
   return (
     <section
       ref={ref}
-      className={`platform${full ? ' platform--full' : ''}`}
+      className={`platform${full || leaving ? ' platform--full' : ''}${motion || ''}`}
       aria-label={label}
+      inert={leaving}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
