@@ -67,3 +67,7 @@ export const callingPoints = (sequence, stopId, destinationId) => {
   }
   return (best ?? []).map((id) => cleanStopName(names.get(id) ?? id))
 }
+
+// A BODS stop's departures (from /api/bus/departures) that haven't left yet.
+export const upcomingBusDepartures = (data, now) =>
+  (data?.departures ?? []).filter((d) => secondsUntil(d.expected ?? d.scheduled, now) >= -DEPARTED_GRACE_S)

@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import useBoardFullscreen from '../../hooks/useBoardFullscreen'
 import useFetch from '../../hooks/useFetch'
 import Loader from '../loader'
@@ -14,7 +15,11 @@ const TflDepartures = ({ stopId, now, controls }) => {
     refreshMs: REFRESH_MS,
   })
   const platforms = groupByPlatform(arrivals ?? [], stopId, now)
-  const fullscreen = useBoardFullscreen(platforms.map(([platform]) => platform))
+  const boardsRef = useRef(null)
+  const fullscreen = useBoardFullscreen(
+    platforms.map(([platform]) => platform),
+    boardsRef,
+  )
   const stationName = stop ? cleanStopName(stop.commonName) : undefined
 
   return (
@@ -27,7 +32,7 @@ const TflDepartures = ({ stopId, now, controls }) => {
       {loading && <Loader label="Loading departures" />}
       {error && <p className="notice">Could not load departures{arrivals ? ' – showing the last update' : ''}.</p>}
       {arrivals && platforms.length === 0 && <p className="notice notice--info">No departures are currently predicted here.</p>}
-      <div className="boards">
+      <div className="boards" ref={boardsRef}>
         {platforms.map(([platform, departures]) => (
           <PlatformBoard
             key={platform}
@@ -36,6 +41,7 @@ const TflDepartures = ({ stopId, now, controls }) => {
             platform={platform}
             departures={departures}
             now={now}
+            favourite={{ kind: 'tfl', id: stopId, board: platform, name: stationName ?? stopId, label: platform }}
             fullscreen={fullscreen}
           />
         ))}

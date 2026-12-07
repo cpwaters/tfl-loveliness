@@ -4,6 +4,9 @@ import useMediaQuery from './useMediaQuery'
 // A phone held sideways: a landscape viewport too short for the normal page.
 export const PHONE_LANDSCAPE = '(orientation: landscape) and (max-height: 500px)'
 
+// An upright touch screen, where a full-screen board is shown turned sideways (_board.scss).
+export const BOARD_TURNED = '(orientation: portrait) and (pointer: coarse)'
+
 const inPhoneLandscape = () => window.matchMedia(PHONE_LANDSCAPE).matches
 
 // Decides which departure board, if any, fills the screen.
@@ -12,7 +15,11 @@ const inPhoneLandscape = () => window.matchMedia(PHONE_LANDSCAPE).matches
 //   landscape (Android). Elsewhere (iPhone) CSS fills the viewport and turns the board sideways
 //   while the phone is upright; see .platform--full in _board.scss.
 // - Turning a phone sideways opens the board by itself when the page has only one.
-export default function useBoardFullscreen(boardIds) {
+// - With more than one board, `step(1)` / `step(-1)` move to the next or previous one (swipe,
+//   arrow keys or the arrows on the board; see BoardFrame). For that to work in real full
+//   screen, pass `containerRef`, a ref to an element holding all the boards: it is what goes
+//   full screen, and the selected board covers it.
+export default function useBoardFullscreen(boardIds, containerRef) {
   const landscape = useMediaQuery(PHONE_LANDSCAPE)
   const [selected, setSelected] = useState(null)
   // Closed while sideways: stays closed until the phone is turned upright again.
@@ -45,16 +52,30 @@ export default function useBoardFullscreen(boardIds) {
   // Must run inside the tap's event handler: browsers only allow full screen from a user gesture.
   const open = useCallback((id, element) => {
     setSelected(id)
-    if (!element?.requestFullscreen || document.fullscreenElement) return
-    element
+    const target = containerRef?.current ?? element
+    if (!target?.requestFullscreen || document.fullscreenElement) return
+    target
       .requestFullscreen({ navigationUI: 'hide' })
       .then(() => screen.orientation?.lock?.('landscape'))
       // Not supported (iPhone, desktop orientation lock): the CSS overlay still covers the window.
       .catch(() => {})
-  }, [])
+  }, [containerRef])
 
   const auto = landscape && !dismissed && boardIds.length === 1 ? boardIds[0] : null
   const activeId = boardIds.includes(selected) ? selected : auto
+  const index = boardIds.indexOf(activeId)
+  const count = boardIds.length
+  const nextId = count > 1 && index >= 0 ? boardIds[(index + 1) % count] : null
+  const previousId = count > 1 && index >= 0 ? boardIds[(index - 1 + count) % count] : null
 
-  return { activeId, open, close }
+  // Wraps around at either end.
+  const step = useCallback(
+    (delta) => {
+      const id = delta > 0 ? nextId : previousId
+      if (id) setSelected(id)
+    },
+    [nextId, previousId],
+  )
+
+  return { activeId, open, close, step, index, count }
 }

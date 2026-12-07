@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import useBoardFullscreen from '../../hooks/useBoardFullscreen'
 import useFetch from '../../hooks/useFetch'
 import useRailStations from '../../hooks/useRailStations'
@@ -46,7 +46,7 @@ const RailRow = ({ service, kind }) => (
   </div>
 )
 
-const RailBoard = ({ services, kind, now }) => {
+export const RailBoard = ({ services, kind, now }) => {
   const [first, ...rest] = services.slice(0, BOARD_ROWS)
   const { place, stops, stopsLabel } = KINDS[kind]
   const firstStops = stops(first) ?? []
@@ -173,7 +173,8 @@ const RailDepartures = ({ crs, now, controls }) => {
   const listedName = useRailStations(true)?.find((s) => s.crs === crs)?.name
   const stationName = departures?.station.name ?? arrivals?.station.name ?? listedName ?? crs
   const shown = Object.keys(KINDS).filter((kind) => boards[kind].data?.services.length > 0)
-  const fullscreen = useBoardFullscreen(shown)
+  const boardsRef = useRef(null)
+  const fullscreen = useBoardFullscreen(shown, boardsRef)
 
   // NRCC messages come with both boards; the disruption list often repeats them.
   const messages = [...new Set([...(departures?.messages ?? []), ...(arrivals?.messages ?? [])])]
@@ -212,7 +213,7 @@ const RailDepartures = ({ crs, now, controls }) => {
       <Disruptions disruptions={disruptions} />
 
       {(departures || arrivals) && (
-        <div className="boards">
+        <div className="boards" ref={boardsRef}>
           {Object.entries(KINDS).map(([kind, { title, empty }]) => {
             const data = boards[kind].data
             if (!data) return null
@@ -230,6 +231,7 @@ const RailDepartures = ({ crs, now, controls }) => {
                 label={`${title} board`}
                 station={stationName}
                 heading={title}
+                favourite={{ kind: 'rail', id: crs, board: kind, name: stationName, label: title }}
                 fullscreen={fullscreen}
                 aside={!platformsAvailable && <span className="muted">No platforms shown</span>}
               >

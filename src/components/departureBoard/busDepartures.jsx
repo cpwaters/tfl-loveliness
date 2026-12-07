@@ -3,10 +3,9 @@ import useFetch from '../../hooks/useFetch'
 import Loader from '../loader'
 import BoardFrame from './boardFrame'
 import BoardsHeader from './boardsHeader'
-import { REFRESH_MS, busTimeLabel, formatTime, secondsUntil } from '../../js/departures'
+import { REFRESH_MS, busTimeLabel, formatTime, secondsUntil, upcomingBusDepartures } from '../../js/departures'
 
 const BOARD_ROWS = 6
-const DEPARTED_GRACE_S = 30
 
 const MODE_LABELS = { tram: 'Tram', coach: 'Coach', ferry: 'Ferry', metro: 'Metro', rail: 'Train', 'cable car': 'Cable car' }
 
@@ -28,7 +27,7 @@ const BusRow = ({ departure, now }) => (
   </div>
 )
 
-const BusBoard = ({ departures, now }) => (
+export const BusBoard = ({ departures, now }) => (
   <div className="board board--bus">
     <div className="board__screen">
       {departures.slice(0, BOARD_ROWS).map((departure) => (
@@ -93,9 +92,7 @@ const BusDepartures = ({ stopId, now, controls }) => {
   const { data, loading, error, updatedAt } = useFetch(`/api/bus/departures/${encodeURIComponent(stopId)}`, {
     refreshMs: REFRESH_MS,
   })
-  const departures = (data?.departures ?? []).filter(
-    (d) => secondsUntil(d.expected ?? d.scheduled, now) >= -DEPARTED_GRACE_S,
-  )
+  const departures = upcomingBusDepartures(data, now)
   const fullscreen = useBoardFullscreen(departures.length > 0 ? ['departures'] : [])
 
   const stop = data?.stop
@@ -129,6 +126,7 @@ const BusDepartures = ({ stopId, now, controls }) => {
             label="Departures board"
             station={title}
             heading="Departures"
+            favourite={{ kind: 'bus', id: stopId, board: 'departures', name: title, label: 'Departures' }}
             fullscreen={fullscreen}
           >
             <BusBoard departures={departures} now={now} />
