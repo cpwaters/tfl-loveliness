@@ -277,3 +277,134 @@
   margin-left: 6px;
   vertical-align: middle;
 }
+
+// Full-screen boards: tap a board, or turn a phone sideways when there is only one
+// (see useBoardFullscreen).
+.platform__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 12px;
+  margin-left: auto;
+}
+
+.platform__toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  transition: background 0.15s;
+
+  &:hover {
+    background: var(--surface-2);
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.platform__board {
+  cursor: zoom-in;
+}
+
+.platform__station {
+  margin-right: 0.5em;
+  color: #9aa0aa;
+  font-weight: 600;
+}
+
+.has-full-board {
+  overflow: hidden;
+}
+
+.platform--full {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #0b0c0e;
+  color: #f2f3f5;
+  color-scheme: dark;
+
+  .platform__head {
+    flex-wrap: nowrap;
+  }
+
+  .platform__name {
+    overflow: hidden;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .platform__lines {
+    flex-wrap: nowrap;
+  }
+
+  .platform__toggle {
+    border-color: #34373e;
+    background: #1c1e23;
+    color: inherit;
+
+    &:hover {
+      background: #2a2d33;
+    }
+  }
+
+  .platform__board {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    cursor: auto;
+  }
+
+  .board {
+    display: flex;
+    flex: 1;
+    container-type: size;
+    padding: 8px;
+    border-radius: 14px;
+  }
+
+  // Biggest text that fits both across and down. --board-lines is the board's height in ems.
+  .board__screen {
+    flex: 1;
+    font-size: min(4.2cqi, 100cqb / var(--board-lines, 9.5));
+  }
+
+  .board--rail {
+    --board-lines: 17;
+  }
+
+  .board__clock {
+    margin-top: auto;
+  }
+}
+
+// Upright touch screen that would not rotate for us (iPhone): turn the board sideways instead,
+// so it reads correctly once the phone is turned. Once the phone is actually sideways this
+// no longer matches and the board simply fills the screen.
+@media (orientation: portrait) and (pointer: coarse) {
+  .platform--full {
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    width: 100dvh;
+    height: 100dvw;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+}

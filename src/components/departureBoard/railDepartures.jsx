@@ -1,6 +1,8 @@
+import useBoardFullscreen from '../../hooks/useBoardFullscreen'
 import useFetch from '../../hooks/useFetch'
 import useRailStations from '../../hooks/useRailStations'
 import Loader from '../loader'
+import BoardFrame from './boardFrame'
 import BoardsHeader from './boardsHeader'
 import { REFRESH_MS, formatTime } from '../../js/departures'
 
@@ -27,7 +29,7 @@ const RailBoard = ({ services, now }) => {
   const [first, ...rest] = services.slice(0, BOARD_ROWS)
 
   return (
-    <div className="board">
+    <div className="board board--rail">
       <div className="board__screen">
         <div className="board__row board__row--rail board__row--head" aria-hidden="true">
           <span>Time</span>
@@ -103,12 +105,14 @@ const RailDepartures = ({ crs, now, controls }) => {
   const services = data?.services ?? []
   // Name from the bundled station list, so the heading is right even if the feed is down.
   const listedName = useRailStations(true)?.find((s) => s.crs === crs)?.name
+  const stationName = data?.station.name ?? listedName ?? crs
+  const fullscreen = useBoardFullscreen(services.length > 0 ? ['departures'] : [])
 
   return (
     <>
       <BoardsHeader
         eyebrow={`National Rail · ${crs}`}
-        title={data?.station.name ?? listedName ?? crs}
+        title={stationName}
         subtitle={updatedAt && `Updated ${formatTime(updatedAt, { seconds: true })} · refreshes every ${REFRESH_MS / 1000} seconds`}
       />
       {controls}
@@ -125,13 +129,16 @@ const RailDepartures = ({ crs, now, controls }) => {
       {data && services.length === 0 && <p className="notice notice--info">No departures are currently scheduled here.</p>}
       {services.length > 0 && (
         <>
-          <section className="platform" aria-label="Departures board">
-            <div className="platform__head">
-              <h2 className="platform__name">Departures</h2>
-              {!data.platformsAvailable && <span className="muted">Platforms are not shown at this station</span>}
-            </div>
+          <BoardFrame
+            id="departures"
+            label="Departures board"
+            station={stationName}
+            heading="Departures"
+            fullscreen={fullscreen}
+            aside={!data.platformsAvailable && <span className="muted">Platforms are not shown at this station</span>}
+          >
             <RailBoard services={services} now={now} />
-          </section>
+          </BoardFrame>
           <ServiceTable services={services} />
         </>
       )}
