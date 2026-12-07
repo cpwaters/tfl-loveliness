@@ -1,8 +1,23 @@
-import { readFile } from 'node:fs/promises'
+import { createWriteStream } from 'node:fs'
+import { readFile, rm, stat } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { Readable } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
+import { fileURLToPath } from 'node:url'
+import { initializeApp } from 'firebase-admin/app'
+import { getStorage } from 'firebase-admin/storage'
 import { onRequest } from 'firebase-functions/v2/https'
+import { onSchedule } from 'firebase-functions/v2/scheduler'
 import { defineBoolean, defineSecret, defineString } from 'firebase-functions/params'
 import { logger } from 'firebase-functions'
+import { finaliseBoard, nearbyStops, scheduledDepartures, searchStops } from './bus/api.js'
+import { buildBusData } from './bus/build.js'
+import { createVehicleSource, liveEstimates } from './bus/live.js'
+import { NotBuiltError, createStore } from './bus/store.js'
 import { tidyBoard } from './darwin.js'
+
+initializeApp()
 
 // Consumer key for the Rail Data Marketplace "Live Departure Board" product, sent in an
 // x-apikey header (the gateway rejects Basic auth). Set with:
@@ -82,5 +97,183 @@ export const rail = onRequest(
         error: notFound ? `No station with code ${crs}` : 'Live rail data is unavailable right now',
       })
     }
+  },
+)
+
+// ---------------------------------------------------------------------------------------------
+// Buses across Great Britain, from the Bus Open Data Service (BODS) timetables.
+
+// Where the nightly build gets its data. The GTFS URL can point at one region for testing,
+// e.g. .../gtfs-file/north_west/.
+const BUS_GTFS_URL = defineString('BUS_GTFS_URL', {
+  default: 'https://data.bus-data.dft.gov.uk/timetable/download/gtfs-file/all/',
+})
+const NAPTAN_URL = 'https://naptan.api.dft.gov.uk/v1/access-nodes?dataFormat=csv'
+
+// BODS API key (account settings on data.bus-data.dft.gov.uk), for live bus positions. Set with:
+//   firebase functions:secrets:set BODS_API_KEY
+const BODS_API_KEY = defineSecret('BODS_API_KEY')
+const BODS_GTFSRT_URL = 'https://data.bus-data.dft.gov.uk/api/v1/gtfsrtdatafeed/'
+
+// Emulator only: read the build output from this folder (relative to functions/) instead of
+// Cloud Storage. Set in functions/.env.local; create it with `npm run bus:build` in functions/.
+// A plain environment variable rather than a param, so deploys don't prompt for it.
+const BUS_DATA_DIR = process.env.BUS_DATA_DIR ?? ''
+
+const FUNCTIONS_DIR = fileURLToPath(new URL('.', import.meta.url))
+const STOP_IN_PATH = /\/departures\/([0-9A-Za-z]{4,20})\/?$/
+const STOPS_PATH = /\/stops\/?$/
+
+let busStore = null
+const getBusStore = () =>
+  (busStore ??= BUS_DATA_DIR
+    ? createStore({ dir: resolve(FUNCTIONS_DIR, BUS_DATA_DIR) })
+    : createStore({ bucket: getStorage().bucket() }))
+
+let vehicleSource = null
+const getVehicles = (lat, lon) =>
+  (vehicleSource ??= createVehicleSource(async (boundingBox) => {
+    const url = new URL(BODS_GTFSRT_URL)
+    url.searchParams.set('boundingBox', boundingBox)
+    url.searchParams.set('api_key', BODS_API_KEY.value())
+    const response = await fetch(url, { signal: AbortSignal.timeout(8_000) })
+    if (!response.ok) throw new Error(`BODS location feed responded with ${response.status}`)
+    return Buffer.from(await response.arrayBuffer())
+  }))(lat, lon)
+
+const coordinate = (value, max) => {
+  const n = Number(value)
+  return value !== undefined && value !== '' && Number.isFinite(n) && Math.abs(n) <= max ? n : null
+}
+
+// GET /api/bus/stops?q=text | ?lat=..&lon=..   and   GET /api/bus/departures/{ATCO code}
+export const bus = onRequest(
+  { region: 'europe-west2', secrets: [BODS_API_KEY], memory: '1GiB', maxInstances: 5, timeoutSeconds: 30 },
+  async (req, res) => {
+    if (req.method !== 'GET') {
+      res.set('Allow', 'GET').status(405).json({ error: 'Method not allowed' })
+      return
+    }
+
+    try {
+      const store = getBusStore()
+      const stopId = req.path.match(STOP_IN_PATH)?.[1]
+
+      if (stopId) {
+        const now = Date.now()
+        const scheduled = scheduledDepartures(await store.shardFor(stopId), stopId, now)
+        if (!scheduled) {
+          res.set('Cache-Control', 'public, max-age=300')
+          res.status(404).json({ error: `No bus stop with code ${stopId}` })
+          return
+        }
+
+        // Live positions are a bonus: if BODS is down, the timetable still shows.
+        let estimates = new Map()
+        let live = 'ok'
+        try {
+          estimates = await liveEstimates(scheduled.departures, now, {
+            getVehicles: () => getVehicles(scheduled.stop.lat, scheduled.stop.lon),
+            getTripStops: (tripId) => store.tripStops(tripId),
+          })
+        } catch (error) {
+          live = 'unavailable'
+          logger.warn('Live bus positions unavailable', { stopId, reason: error.message })
+        }
+
+        res.set('Cache-Control', 'public, max-age=20, s-maxage=20')
+        res.json({
+          ...finaliseBoard(scheduled, estimates, now),
+          live,
+          generatedAt: new Date(now).toISOString(),
+          timetableVersion: (await store.current()).version,
+        })
+        return
+      }
+
+      if (STOPS_PATH.test(req.path)) {
+        const index = await store.index()
+        const lat = coordinate(req.query.lat, 90)
+        const lon = coordinate(req.query.lon, 180)
+        const q = String(req.query.q ?? '').trim().slice(0, 80)
+        let stops
+        if (lat !== null && lon !== null) stops = nearbyStops(index, lat, lon)
+        else if (q.length >= 2) stops = searchStops(index, q)
+        else {
+          res.status(400).json({ error: 'Give q (at least 2 characters) or lat and lon' })
+          return
+        }
+        res.set('Cache-Control', 'public, max-age=3600, s-maxage=3600')
+        res.json({ stops })
+        return
+      }
+
+      res.status(404).json({ error: 'Use /api/bus/stops?q=... or /api/bus/departures/{stop code}' })
+    } catch (error) {
+      const notBuilt = error instanceof NotBuiltError
+      if (!notBuilt) logger.error('Bus request failed', { path: req.path, reason: error.message })
+      res.set('Cache-Control', 'no-store')
+      res.status(503).json({ error: notBuilt ? error.message : 'Bus times are unavailable right now' })
+    }
+  },
+)
+
+const download = async (url) => {
+  const response = await fetch(url, { signal: AbortSignal.timeout(20 * 60_000) })
+  if (!response.ok) throw new Error(`${url} responded with ${response.status}`)
+  return Readable.fromWeb(response.body)
+}
+
+// Keep the newest build and the one before it (pages may still be reading it); delete the rest.
+const removeOldBuilds = async (bucket, keep) => {
+  const [files] = await bucket.getFiles({ prefix: 'bus/', autoPaginate: true })
+  const versions = [...new Set(files.map((f) => f.name.split('/')[1]).filter((v) => /^\d{8}T\d{6}$/.test(v)))].sort()
+  const keepSet = new Set([keep, ...versions.filter((v) => v < keep).slice(-1)])
+  for (const version of versions) {
+    if (!keepSet.has(version)) await bucket.deleteFiles({ prefix: `bus/${version}/` })
+  }
+}
+
+// Every morning, after BODS refreshes its timetables (around 06:00), rebuild the bus data.
+// Runs next to the Storage bucket (us-east1, in the no-cost tier), so its ~500 MB of writes
+// stay in one region. To run it now: Google Cloud console > Cloud Scheduler >
+// firebase-schedule-busTimetable-us-east1 > Force run.
+export const busTimetable = onSchedule(
+  {
+    schedule: '30 7 * * *',
+    timeZone: 'Europe/London',
+    region: 'us-east1',
+    memory: '8GiB',
+    cpu: 2,
+    timeoutSeconds: 1800,
+    retryCount: 1,
+  },
+  async () => {
+    const bucket = getStorage().bucket()
+    // The zip is read from a file (see readGtfs). /tmp is held in memory, so it is deleted as
+    // soon as it has been read.
+    const zipPath = join(tmpdir(), 'bods-gtfs.zip')
+    const removeZip = () => rm(zipPath, { force: true })
+
+    const current = await buildBusData({
+      openGtfs: async () => {
+        const started = Date.now()
+        await pipeline(await download(BUS_GTFS_URL.value()), createWriteStream(zipPath))
+        const { size } = await stat(zipPath)
+        logger.info(`GTFS zip: ${(size / 1048576).toFixed(0)} MB downloaded in ${((Date.now() - started) / 1000).toFixed(0)}s`)
+        return zipPath
+      },
+      afterGtfs: removeZip,
+      openNaptan: () => download(NAPTAN_URL),
+      write: (path, data) =>
+        bucket.file(path).save(data, {
+          resumable: false,
+          contentType: path.endsWith('.gz') ? 'application/gzip' : 'application/json',
+          metadata: { cacheControl: 'no-cache' },
+        }),
+      log: (message) => logger.info(message),
+    }).finally(removeZip)
+    await removeOldBuilds(bucket, current.version)
+    logger.info('Bus timetable build complete', current)
   },
 )

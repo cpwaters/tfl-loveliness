@@ -408,3 +408,31 @@
     transform: translate(-50%, -50%) rotate(90deg);
   }
 }
+
+// Bus board columns: line, destination, time
+.board__row--bus {
+  grid-template-columns: 3.6em minmax(0, 1fr) auto;
+}
+
+.board__line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.platform--full .board--bus {
+  --board-lines: 12;
+}
+
+.search__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.search__place {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--muted);
+}

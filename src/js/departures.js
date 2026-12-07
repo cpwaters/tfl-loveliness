@@ -19,6 +19,12 @@ export const dueLabel = (seconds) => (seconds < 60 ? 'Due' : `${Math.floor(secon
 export const formatTime = (date, { seconds = false } = {}) =>
   date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', ...(seconds && { second: '2-digit' }) })
 
+// Live buses count down, like stop displays; timetabled ones show the clock time.
+export const busTimeLabel = (departure, now) =>
+  departure.live
+    ? dueLabel(Math.max(0, secondsUntil(departure.expected ?? departure.scheduled, now)))
+    : formatTime(new Date(departure.scheduled))
+
 // Arrivals -> [[platform, departures]], soonest first, platforms in natural order with
 // unconfirmed platforms last. Drops duplicates, trains terminating here and ones already gone.
 export const groupByPlatform = (arrivals, stopId, now) => {
