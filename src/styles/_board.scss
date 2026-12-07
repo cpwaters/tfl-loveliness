@@ -650,3 +650,110 @@ a.platform__toggle {
     translate: var(--slide-from);
   }
 }
+
+// Fading between full-screen boards when looping: the board's frame stays where it is while
+// the old board's information fades out, then the new board's fades in. The old board stays on
+// top for the first half (its information fading), then hides to show the new one beneath.
+$fade-half: 0.3s;
+
+.platform--fade-out {
+  z-index: 1001;
+  animation: board-hide $fade-half step-end forwards;
+}
+
+.platform--fade-out .board__screen > *,
+.platform--fade-out .platform__name,
+.platform--fade-out .platform__lines {
+  animation: board-info-out $fade-half ease-in forwards;
+}
+
+.platform--fade-in .board__screen > *,
+.platform--fade-in .platform__name,
+.platform--fade-in .platform__lines {
+  animation: board-info-in $fade-half ease-out $fade-half both;
+}
+
+@keyframes board-hide {
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes board-info-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes board-info-in {
+  from {
+    opacity: 0;
+  }
+}
+
+// Looping controls
+.icon-filled {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  stroke: none;
+}
+
+.platform__toggle .icon-filled {
+  fill: currentColor;
+  stroke: none;
+}
+
+.loop-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  &__speed {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+
+    input {
+      width: min(220px, 40vw);
+      accent-color: #f5b301;
+    }
+  }
+
+  &__seconds {
+    min-width: 3.5ch;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.loop-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  &__speed {
+    width: clamp(70px, 14vw, 140px);
+    accent-color: #f5b301;
+  }
+
+  &__seconds {
+    min-width: 3ch;
+    font-size: 0.85rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #9aa0aa;
+  }
+}

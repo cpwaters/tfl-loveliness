@@ -174,7 +174,7 @@ const RailDepartures = ({ crs, now, controls }) => {
   const stationName = departures?.station.name ?? arrivals?.station.name ?? listedName ?? crs
   const shown = Object.keys(KINDS).filter((kind) => boards[kind].data?.services.length > 0)
   const boardsRef = useRef(null)
-  const fullscreen = useBoardFullscreen(shown, boardsRef)
+  const fullscreen = useBoardFullscreen(shown, { containerRef: boardsRef })
 
   // NRCC messages come with both boards; the disruption list often repeats them.
   const messages = [...new Set([...(departures?.messages ?? []), ...(arrivals?.messages ?? [])])]
