@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { tidyBoard } from './darwin.js'
+import { tidyBoard, tidyDisruptions, tidyOperators } from './darwin.js'
 
 const fixture = JSON.parse(await readFile(new URL('./fixtures/sample-board.json', import.meta.url), 'utf8'))
 
@@ -81,4 +81,52 @@ test('removes the space left before punctuation by stripped links', () => {
     nrccMessages: [{ Value: 'See the <a href="https://www.nationalrail.co.uk/">Disruptions area</a> of the website <a href="x">here</a>.' }],
   })
   assert.deepEqual(board.messages, ['See the Disruptions area of the website here.'])
+})
+
+const arrivals = JSON.parse(await readFile(new URL('./fixtures/sample-arrivals.json', import.meta.url), 'utf8'))
+
+test('tidies an arrivals board: where trains come from and where they called', () => {
+  const board = tidyBoard(arrivals)
+  assert.equal(board.station.crs, 'MAN')
+  const [first] = board.services
+  assert.equal(first.scheduled, '13:29')
+  assert.equal(first.expected, '13:52')
+  assert.equal(first.origin, 'Bournemouth')
+  assert.equal(first.operatorCode, 'XC')
+  assert.equal(first.callingFrom.length, 4)
+  assert.deepEqual(first.callingAt, [])
+  assert.match(first.reason, /late running train/)
+})
+
+test('disruptions: one station, worst first, HTML removed, link kept', () => {
+  const response = [
+    { crs: 'EDB', disruptions: [{ id: 1, severity: 'Major', xhtmlMessage: 'Not this station' }] },
+    {
+      crs: 'KGX',
+      disruptions: [
+        { id: 2, category: 'Station', severity: 'Normal', isSuppressed: false, xhtmlMessage: '<p>Lifts out of order.</p>' },
+        { id: 3, category: 'Train service', severity: 'Minor', xhtmlMessage: 'Trains may be revised. See the <a href="https://www.nationalrail.co.uk/disruptions/x/?a=1&amp;b=2">National Rail website.</a>' },
+        { id: 4, severity: 'Severe', isSuppressed: true, xhtmlMessage: 'Hidden' },
+      ],
+    },
+  ]
+  assert.deepEqual(tidyDisruptions(response, 'KGX'), [
+    { id: 3, category: 'Train service', severity: 'Minor', message: 'Trains may be revised. See the National Rail website.', url: 'https://www.nationalrail.co.uk/disruptions/x/?a=1&b=2' },
+    { id: 2, category: 'Station', severity: 'Normal', message: 'Lifts out of order.', url: null },
+  ])
+  assert.deepEqual(tidyDisruptions([], 'KGX'), [])
+})
+
+test('operators from the Knowledgebase TOC list', () => {
+  const xml = `<TrainOperatingCompanyList xmlns="http://nationalrail.co.uk/xml/toc">
+    <TrainOperatingCompany><AtocCode>NT</AtocCode><Name>Northern</Name>
+      <Logo>https://images.nationalrail.co.uk/nt/NT.png</Logo><CompanyWebsite>https://www.northernrailway.co.uk/</CompanyWebsite>
+      <SupportAndInformation><com:Note><![CDATA[<p>Name inside</p>]]></com:Note></SupportAndInformation>
+    </TrainOperatingCompany>
+    <TrainOperatingCompany xsi:schemaLocation="x"><AtocCode>CC</AtocCode><Name>c2c</Name></TrainOperatingCompany>
+  </TrainOperatingCompanyList>`
+  assert.deepEqual(tidyOperators(xml), {
+    NT: { name: 'Northern', logo: 'https://images.nationalrail.co.uk/nt/NT.png', website: 'https://www.northernrailway.co.uk/' },
+    CC: { name: 'c2c', logo: null, website: null },
+  })
 })

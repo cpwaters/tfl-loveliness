@@ -1,0 +1,16 @@
+{
+  "name": "trains",
+  "private": true,
+  "description": "Live train positions from the Darwin Push Port (Rail Data Marketplace Kafka), written to Cloud Storage for the rail function",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test src/*.test.js"
+  },
+  "dependencies": {
+    "kafkajs": "^2.2.4"
+  }
+}

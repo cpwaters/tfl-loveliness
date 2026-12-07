@@ -13,13 +13,14 @@ const escapeHtml = (text) =>
   String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 
 const vehicleIcon = (vehicle, selected) => {
-  const brand = operatorBrand(vehicle.operator)
+  const brand = vehicle.colour ? { colour: vehicle.colour, ink: vehicle.ink ?? '#fff' } : operatorBrand(vehicle.operator)
+  const kind = vehicle.kind === 'train' ? ' vehicle--train' : ''
   const heading =
     vehicle.bearing == null ? '' : `<span class="vehicle__heading" style="transform: rotate(${vehicle.bearing}deg)"></span>`
   return L.divIcon({
     className: 'vehicle-icon',
     iconSize: null,
-    html: `<span class="vehicle${selected ? ' vehicle--selected' : ''}" style="--operator:${brand.colour};--operator-ink:${brand.ink}">${heading}<span class="vehicle__line">${escapeHtml(vehicle.line)}</span></span>`,
+    html: `<span class="vehicle${kind}${selected ? ' vehicle--selected' : ''}" style="--operator:${brand.colour};--operator-ink:${brand.ink}">${heading}<span class="vehicle__line">${escapeHtml(vehicle.line)}</span></span>`,
   })
 }
 
@@ -114,7 +115,7 @@ const TransitMap = ({
           position={[vehicle.lat, vehicle.lon]}
           icon={vehicleIcon(vehicle, vehicle.id === selectedId)}
           zIndexOffset={vehicle.id === selectedId ? 1000 : 0}
-          title={`${vehicle.line} · ${vehicle.operator}`}
+          title={vehicle.title ?? `${vehicle.line} · ${vehicle.operator}`}
           keyboard
           eventHandlers={{ click: () => onSelectVehicle?.(vehicle) }}
         />

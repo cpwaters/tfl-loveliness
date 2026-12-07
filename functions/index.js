@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { fileURLToPath } from 'node:url'
+import { gunzipSync } from 'node:zlib'
 import { initializeApp } from 'firebase-admin/app'
 import { getStorage } from 'firebase-admin/storage'
 import { onRequest } from 'firebase-functions/v2/https'
@@ -18,83 +19,182 @@ import { decodePositions } from './bus/gtfsrt.js'
 import { createVehicleSource, liveEstimates } from './bus/live.js'
 import { MODE_GROUPS, areaServices, labelVehicles, parseBox, serviceDetail, servicesOverview, vehicleTrip } from './bus/network.js'
 import { NotBuiltError, createStore } from './bus/store.js'
-import { tidyBoard } from './darwin.js'
+import { tidyBoard, tidyDisruptions, tidyOperators } from './darwin.js'
+import { STALE_S, parseTrainBox, trainsInBox } from './trains.js'
 
 initializeApp()
 
-// Consumer key for the Rail Data Marketplace "Live Departure Board" product, sent in an
-// x-apikey header (the gateway rejects Basic auth). Set with:
-//   firebase functions:secrets:set DARWIN_API_KEY
-const DARWIN_API_KEY = defineSecret('DARWIN_API_KEY')
+const FUNCTIONS_DIR = fileURLToPath(new URL('.', import.meta.url))
 
-// The GetDepBoardWithDetails endpoint from your RDM subscription's Specification page,
-// without the trailing /{crs}. Set in functions/.env.
+// National Rail, from Rail Data Marketplace (RDM) products. Each product has its own consumer
+// key, sent in an x-apikey header (the gateway rejects Basic auth). Set each with
+//   firebase functions:secrets:set NAME
+// and the endpoint URLs (from each product's Specification page) in functions/.env.
+const DARWIN_API_KEY = defineSecret('DARWIN_API_KEY') // Live Departure Board
+const DARWIN_ARRIVALS_API_KEY = defineSecret('DARWIN_ARRIVALS_API_KEY') // Live Arrival Board
+const DISRUPTIONS_API_KEY = defineSecret('DISRUPTIONS_API_KEY') // Disruption list
+const KB_TOC_API_KEY = defineSecret('KB_TOC_API_KEY') // Knowledgebase TOC data
+
+// GetDepBoardWithDetails and GetArrBoardWithDetails, without the trailing /{crs}.
 const DARWIN_BOARD_URL = defineString('DARWIN_BOARD_URL', {
   description: 'Rail Data Marketplace GetDepBoardWithDetails URL, without the trailing /{crs}',
 })
+const DARWIN_ARRIVALS_URL = defineString('DARWIN_ARRIVALS_URL', {
+  description: 'Rail Data Marketplace GetArrBoardWithDetails URL, without the trailing /{crs}',
+})
+// GetDisruptionList, without the trailing /{CRSList}.
+const DISRUPTIONS_URL = defineString('DISRUPTIONS_URL', {
+  description: 'Rail Data Marketplace GetDisruptionList URL, without the trailing /{CRSList}',
+})
+// The Knowledgebase list of every train operator (tocs.xml).
+const KB_TOCS_URL = defineString('KB_TOCS_URL', { description: 'Rail Data Marketplace Knowledgebase tocs.xml URL' })
 
-// Serve fixtures/sample-board.json instead of calling Darwin (local development).
+// Serve fixtures/sample-*.json instead of calling Darwin (local development).
 const DARWIN_USE_FIXTURE = defineBoolean('DARWIN_USE_FIXTURE', { default: false })
 
-const CRS_IN_PATH = /\/departures\/([A-Za-z]{3})\/?$/
+const BOARD_IN_PATH = /\/(departures|arrivals)\/([A-Za-z]{3})\/?$/
+const DISRUPTIONS_IN_PATH = /\/disruptions\/([A-Za-z]{3})\/?$/
+const OPERATORS_PATH = /\/operators\/?$/
+const TRAINS_PATH = /\/trains\/?$/
 const MAX_ROWS = 10
 const TIMEOUT_MS = 10_000
+const OPERATORS_TTL_MS = 24 * 3600_000
+
+// Live train positions: written to Cloud Storage by the trains service (trains/ on a VM), or
+// read from TRAINS_FILE (a local path) in the emulator.
+const TRAINS_PATH_IN_BUCKET = 'rail/trains.json.gz'
+const TRAINS_FILE = process.env.TRAINS_FILE ?? ''
+const TRAINS_TTL_MS = 15_000
+let trainsCache = null
+const getTrains = async () => {
+  if (!trainsCache || Date.now() - trainsCache.at > TRAINS_TTL_MS) {
+    const loading = (TRAINS_FILE ? readFile(resolve(FUNCTIONS_DIR, TRAINS_FILE)) : getStorage().bucket().file(TRAINS_PATH_IN_BUCKET).download().then(([data]) => data))
+      .then((data) => JSON.parse(gunzipSync(data)))
+    trainsCache = { at: Date.now(), loading }
+    loading.catch(() => {
+      trainsCache = null
+    })
+  }
+  return trainsCache.loading
+}
 
 class UpstreamError extends Error {
   constructor(status) {
-    super(`Darwin responded with ${status}`)
+    super(`Rail Data Marketplace responded with ${status}`)
     this.status = status
   }
 }
 
-const fetchBoard = async (crs) => {
-  const response = await fetch(`${DARWIN_BOARD_URL.value()}/${crs}?numRows=${MAX_ROWS}`, {
-    headers: { 'x-apikey': DARWIN_API_KEY.value(), accept: 'application/json' },
+const fetchRdm = async (url, key, accept = 'application/json') => {
+  const response = await fetch(url, {
+    headers: { 'x-apikey': key.value(), accept },
     signal: AbortSignal.timeout(TIMEOUT_MS),
   })
   if (!response.ok) throw new UpstreamError(response.status)
-  return response.json()
+  return accept.includes('json') ? response.json() : response.text()
 }
 
-const loadFixture = async () =>
-  JSON.parse(await readFile(new URL('./fixtures/sample-board.json', import.meta.url), 'utf8'))
+const BOARDS = {
+  departures: { url: DARWIN_BOARD_URL, key: DARWIN_API_KEY, secret: 'DARWIN_API_KEY', product: 'Live Departure Board' },
+  arrivals: { url: DARWIN_ARRIVALS_URL, key: DARWIN_ARRIVALS_API_KEY, secret: 'DARWIN_ARRIVALS_API_KEY', product: 'Live Arrival Board' },
+}
 
-// GET /api/rail/departures/{CRS} (via the Hosting rewrite) or /departures/{CRS} (direct).
+const loadFixture = async (kind) =>
+  JSON.parse(await readFile(new URL(`./fixtures/sample-${kind === 'arrivals' ? 'arrivals' : 'board'}.json`, import.meta.url), 'utf8'))
+
+// The operator list barely changes: keep it for a day per instance.
+let operatorsCache = null
+const getOperators = async () => {
+  if (!operatorsCache || Date.now() - operatorsCache.at > OPERATORS_TTL_MS) {
+    const operators = tidyOperators(await fetchRdm(KB_TOCS_URL.value(), KB_TOC_API_KEY, 'application/xml'))
+    operatorsCache = { at: Date.now(), operators }
+  }
+  return operatorsCache.operators
+}
+
+// GET /api/rail/departures/{CRS}, /api/rail/arrivals/{CRS}, /api/rail/disruptions/{CRS} and
+// /api/rail/operators (via the Hosting rewrite, or without /api/rail directly).
 export const rail = onRequest(
-  { region: 'europe-west2', secrets: [DARWIN_API_KEY], memory: '256MiB', maxInstances: 5, timeoutSeconds: 20 },
+  {
+    region: 'europe-west2',
+    secrets: [DARWIN_API_KEY, DARWIN_ARRIVALS_API_KEY, DISRUPTIONS_API_KEY, KB_TOC_API_KEY],
+    memory: '256MiB',
+    maxInstances: 5,
+    timeoutSeconds: 20,
+  },
   async (req, res) => {
     if (req.method !== 'GET') {
       res.set('Allow', 'GET').status(405).json({ error: 'Method not allowed' })
       return
     }
 
-    const crs = req.path.match(CRS_IN_PATH)?.[1]?.toUpperCase()
-    if (!crs) {
-      res.status(404).json({ error: 'Use /api/rail/departures/{CRS}, e.g. /api/rail/departures/MAN' })
+    const [, kind, boardCrs] = req.path.match(BOARD_IN_PATH) ?? []
+    const disruptionsCrs = req.path.match(DISRUPTIONS_IN_PATH)?.[1]
+    const crs = (boardCrs ?? disruptionsCrs)?.toUpperCase()
+    const what =
+      kind ??
+      (disruptionsCrs ? 'disruptions' : OPERATORS_PATH.test(req.path) ? 'operators' : TRAINS_PATH.test(req.path) ? 'trains' : null)
+    if (!what) {
+      res.status(404).json({ error: 'Use /api/rail/departures/{CRS}, /arrivals/{CRS}, /disruptions/{CRS}, /operators or /trains' })
+      return
+    }
+
+    if (what === 'trains') {
+      const box = req.query.bbox === undefined ? null : parseTrainBox(req.query.bbox)
+      if (req.query.bbox !== undefined && !box) {
+        res.status(400).json({ error: 'bbox must be minLon,minLat,maxLon,maxLat, at most 5° by 3°' })
+        return
+      }
+      try {
+        const file = await getTrains()
+        const nowS = Date.now() / 1000
+        const stale = nowS - Date.parse(file.generatedAt) / 1000 > STALE_S
+        res.set('Cache-Control', 'public, max-age=10, s-maxage=10')
+        res.json({ trains: stale ? [] : trainsInBox(file, nowS, box), live: stale ? 'stale' : 'ok', snapshotAt: file.generatedAt })
+      } catch (error) {
+        logger.warn('Live train positions unavailable', { reason: error.message })
+        res.set('Cache-Control', 'no-store')
+        res.status(503).json({ error: 'Live train positions are unavailable right now' })
+      }
       return
     }
 
     try {
-      if (DARWIN_USE_FIXTURE.value()) {
-        const board = tidyBoard(await loadFixture())
-        res.set('Cache-Control', 'no-store')
-        res.json({ ...board, station: { name: `Sample data (${crs})`, crs }, sample: true })
+      if (what === 'operators') {
+        res.set('Cache-Control', 'public, max-age=86400, s-maxage=86400')
+        res.json({ operators: await getOperators() })
         return
       }
+
+      if (what === 'disruptions') {
+        const response = await fetchRdm(`${DISRUPTIONS_URL.value()}/${crs}`, DISRUPTIONS_API_KEY)
+        res.set('Cache-Control', 'public, max-age=120, s-maxage=300')
+        res.json({ crs, disruptions: tidyDisruptions(response, crs) })
+        return
+      }
+
+      if (DARWIN_USE_FIXTURE.value()) {
+        const board = tidyBoard(await loadFixture(kind))
+        res.set('Cache-Control', 'no-store')
+        res.json({ ...board, kind, station: { name: `Sample data (${crs})`, crs }, sample: true })
+        return
+      }
+      const { url, key } = BOARDS[kind]
       // Let the Hosting CDN absorb repeat requests for the same station.
       res.set('Cache-Control', 'public, max-age=15, s-maxage=20, stale-while-revalidate=20')
-      res.json(tidyBoard(await fetchBoard(crs)))
+      res.json({ ...tidyBoard(await fetchRdm(`${url.value()}/${crs}?numRows=${MAX_ROWS}`, key)), kind })
     } catch (error) {
-      logger.error('Darwin request failed', {
-        crs,
+      const board = BOARDS[what]
+      const secret = board?.secret ?? (what === 'disruptions' ? 'DISRUPTIONS_API_KEY' : 'KB_TOC_API_KEY')
+      logger.error('Rail Data Marketplace request failed', {
+        what,
+        crs: crs ?? null,
         status: error.status ?? null,
         reason: error.message,
         code: error.cause?.code ?? null,
-        hint: [401, 403].includes(error.status)
-          ? 'Key rejected - check DARWIN_API_KEY is for the Live Departure Board product'
-          : undefined,
+        hint: [401, 403].includes(error.status) ? `Key rejected - check ${secret} is the key for this product` : undefined,
       })
-      const notFound = error.status === 404
+      const notFound = error.status === 404 && crs
       res.set('Cache-Control', 'no-store')
       res.status(notFound ? 404 : 502).json({
         error: notFound ? `No station with code ${crs}` : 'Live rail data is unavailable right now',
@@ -123,7 +223,6 @@ const BODS_GTFSRT_URL = 'https://data.bus-data.dft.gov.uk/api/v1/gtfsrtdatafeed/
 // A plain environment variable rather than a param, so deploys don't prompt for it.
 const BUS_DATA_DIR = process.env.BUS_DATA_DIR ?? ''
 
-const FUNCTIONS_DIR = fileURLToPath(new URL('.', import.meta.url))
 const STOP_IN_PATH = /\/departures\/([0-9A-Za-z]{4,20})\/?$/
 const STOPS_PATH = /\/stops\/?$/
 const SERVICES_PATH = /\/services\/?$/

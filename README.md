@@ -12,6 +12,9 @@ railway station and bus stop in Great Britain.
   function turns the national timetable into per-stop departure files in Cloud Storage, and
   the `bus` function serves them, adding live estimates for buses that are being tracked.
   London stops use TfL's live predictions instead.
+- **Live trains** come from a small service on a free-tier VM (`trains/`) that follows the
+  Darwin Push Port and Network Rail train movements on the Rail Data Marketplace's Kafka, and
+  writes train positions to Cloud Storage for the `rail` function.
 - **National services** (`/national`) lists every bus and tram service in Great Britain by
   region, area (NPTG admin area) and operator, with each service's route and stops, and a
   live map of buses from BODS's GPS positions.
@@ -71,15 +74,20 @@ One-off setup:
    The key is sent in an `x-apikey` header; the gateway rejects HTTP Basic auth.
 3. **Enable billing.** Deploying Cloud Functions and using Secret Manager requires the
    Blaze plan. Light use should stay within the free allowance; set a budget alert anyway.
-4. **Store the keys.** For live buses, register on the
-   [Bus Open Data Service](https://data.bus-data.dft.gov.uk/) and copy the API key from
-   Account settings.
+4. **Store the keys.** Each Rail Data Marketplace product has its own consumer key: Live
+   Departure Board, Live Arrival Board, Disruption list and Knowledgebase TOC data. For live
+   buses, register on the [Bus Open Data Service](https://data.bus-data.dft.gov.uk/) and copy
+   the API key from Account settings.
    ```sh
    npx firebase login
-   npx firebase functions:secrets:set DARWIN_API_KEY
+   npx firebase functions:secrets:set DARWIN_API_KEY           # Live Departure Board
+   npx firebase functions:secrets:set DARWIN_ARRIVALS_API_KEY  # Live Arrival Board
+   npx firebase functions:secrets:set DISRUPTIONS_API_KEY      # Disruption list
+   npx firebase functions:secrets:set KB_TOC_API_KEY           # Knowledgebase TOC data
    npx firebase functions:secrets:set BODS_API_KEY
    ```
-   For the emulator, put both in `functions/.secret.local` instead.
+   For the emulator, put them in `functions/.secret.local` instead. The endpoint URLs are in
+   `functions/.env`.
 
 5. **Turn on Cloud Storage** for the bus data: Firebase console > Storage > Get started.
    The bucket is in `us-east1` (no-cost tier), and the nightly build runs there too so its
@@ -99,6 +107,19 @@ function in `europe-west2` (London). Responses are cached at the CDN for 20 seco
 each station is fetched from Darwin at most about three times a minute.
 
 ## Rail API
+
+- `GET /api/rail/departures/{CRS}` and `GET /api/rail/arrivals/{CRS}`: the station's board
+  (below). Arrivals use the same shape with `origin` (where the train started) and
+  `callingFrom` (its stops before this one); departures have `destination`, `via` and
+  `callingAt`. Both include `operatorCode`.
+- `GET /api/rail/disruptions/{CRS}`: incidents at the station, worst first:
+  `{ id, category, severity, message, url }`.
+- `GET /api/rail/trains?bbox=minLon,minLat,maxLon,maxLat` (at most 5° by 3°; omit for all):
+  running trains with `headcode`, `operatorCode`, `origin`, `destination`, `delayMinutes`,
+  `lat`, `lon`, `bearing`, `at` (station it's at) or `next`. `live` is `"stale"` if the trains
+  service has stopped writing.
+- `GET /api/rail/operators`: every train operator by ATOC code, with `name`, `logo` (from
+  National Rail) and `website`. Cached for a day.
 
 `GET /api/rail/departures/{CRS}` (e.g. `/api/rail/departures/MAN`) returns:
 
@@ -143,11 +164,12 @@ each station is fetched from Darwin at most about three times a minute.
 
 ### Which modes have live positions
 
-Only buses. BODS carries GPS positions for most local buses in England and some in Wales and
-Scotland. Trams and light rail (Metrolink, West Midlands Metro, Nottingham, Sheffield,
-Edinburgh, Tyne and Wear Metro), coaches and ferries publish none, National Rail's Darwin
-board feed has no train positions, and TfL's arrivals give the Tube only a text location
-("Between Euston and Warren Street"). Tram service pages show the route without vehicles.
+Buses and trains. BODS carries GPS positions for most local buses in England and some in
+Wales and Scotland. Trains are placed between stations from Darwin's running reports (see
+[trains/README.md](trains/README.md)). Trams and light rail (Metrolink, West Midlands Metro,
+Nottingham, Sheffield, Edinburgh, Tyne and Wear Metro), coaches and ferries publish none, and
+TfL's arrivals give the Tube only a text location ("Between Euston and Warren Street"). Tram
+service pages show the route without vehicles.
 
 ### How live bus times are estimated
 
