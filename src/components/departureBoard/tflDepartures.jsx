@@ -1,3 +1,4 @@
+import useBoardFullscreen from '../../hooks/useBoardFullscreen'
 import useFetch from '../../hooks/useFetch'
 import Loader from '../loader'
 import BoardsHeader from './boardsHeader'
@@ -13,11 +14,13 @@ const TflDepartures = ({ stopId, now, controls }) => {
     refreshMs: REFRESH_MS,
   })
   const platforms = groupByPlatform(arrivals ?? [], stopId, now)
+  const fullscreen = useBoardFullscreen(platforms.map(([platform]) => platform))
+  const stationName = stop ? cleanStopName(stop.commonName) : undefined
 
   return (
     <>
       <BoardsHeader
-        title={stop ? cleanStopName(stop.commonName) : 'Departures'}
+        title={stationName ?? 'Departures'}
         subtitle={updatedAt && `Updated ${formatTime(updatedAt, { seconds: true })} · refreshes every ${REFRESH_MS / 1000} seconds`}
       />
       {controls}
@@ -26,7 +29,15 @@ const TflDepartures = ({ stopId, now, controls }) => {
       {arrivals && platforms.length === 0 && <p className="notice notice--info">No departures are currently predicted here.</p>}
       <div className="boards">
         {platforms.map(([platform, departures]) => (
-          <PlatformBoard key={platform} stopId={stopId} platform={platform} departures={departures} now={now} />
+          <PlatformBoard
+            key={platform}
+            stopId={stopId}
+            station={stationName}
+            platform={platform}
+            departures={departures}
+            now={now}
+            fullscreen={fullscreen}
+          />
         ))}
       </div>
     </>

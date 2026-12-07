@@ -1,4 +1,5 @@
 import useFetch from '../../hooks/useFetch'
+import BoardFrame from './boardFrame'
 import { TFL_API } from '../../js/format'
 import { callingPoints, dueLabel, formatTime, secondsUntil } from '../../js/departures'
 import { cleanStopName, lineStyle } from '../../js/lines'
@@ -15,7 +16,7 @@ const DepartureRow = ({ departure, index, now }) => (
   </div>
 )
 
-const PlatformBoard = ({ stopId, platform, departures, now }) => {
+const PlatformBoard = ({ stopId, station, platform, departures, now, fullscreen }) => {
   const [next, ...rest] = departures.slice(0, ROWS)
 
   const sequenceUrl = next ? `${TFL_API}/Line/${next.lineId}/Route/Sequence/all` : null
@@ -25,16 +26,20 @@ const PlatformBoard = ({ stopId, platform, departures, now }) => {
   const lines = [...new Map(departures.map((d) => [d.lineId, d])).values()]
 
   return (
-    <section className="platform" aria-label={platform}>
-      <div className="platform__head">
-        <h2 className="platform__name">{platform}</h2>
+    <BoardFrame
+      id={platform}
+      label={platform}
+      station={station}
+      heading={platform}
+      fullscreen={fullscreen}
+      aside={
         <div className="platform__lines">
           {lines.map((d) => (
             <span key={d.lineId} className="pill" style={lineStyle(d.lineId, d.modeName)}>{d.lineName}</span>
           ))}
         </div>
-      </div>
-
+      }
+    >
       <div className="board">
         <div className="board__screen">
           <DepartureRow departure={next} index={0} now={now} />
@@ -52,7 +57,7 @@ const PlatformBoard = ({ stopId, platform, departures, now }) => {
           <time className="board__clock" dateTime={now.toISOString()}>{formatTime(now, { seconds: true })}</time>
         </div>
       </div>
-    </section>
+    </BoardFrame>
   )
 }
 
