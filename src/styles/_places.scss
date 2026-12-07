@@ -1,0 +1,154 @@
+// Places: the region tiles, cards and pages, and the sidebar's list of places.
+
+.place-tile {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--place);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+
+  &--lg {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+  }
+
+  &--xl {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    font-size: 1.3rem;
+  }
+}
+
+.place-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+}
+
+.place-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+
+  &__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__name {
+    font-weight: 700;
+  }
+
+  &__go {
+    color: var(--muted);
+    transition: transform 0.15s, color 0.15s;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--place) 50%, var(--border));
+    box-shadow: var(--shadow-hover);
+
+    .place-card__go {
+      color: var(--place);
+      transform: translateX(3px);
+    }
+  }
+}
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+}
+
+.tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+
+  &__name {
+    font-weight: 700;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: var(--brand);
+    box-shadow: var(--shadow-hover);
+  }
+}
+
+.place-head {
+  --line: var(--place);
+}
+
+.chip--more {
+  color: var(--muted);
+}
+
+// Greater London's Transport for London modes, under it in the sidebar (wide screens only).
+.sidebar__sub {
+  display: none;
+
+  @media (min-width: 960px) {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin: 4px 0 8px 24px;
+    padding-left: 10px;
+    border-left: 2px solid var(--border);
+  }
+}
+
+.sidebar__sublink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  transition: background 0.15s, color 0.15s;
+
+  &:hover {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+
+  &.active {
+    color: var(--text);
+    background: color-mix(in srgb, var(--line) 14%, var(--surface));
+  }
+}
+
+.sidebar__subicon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  flex: none;
+}

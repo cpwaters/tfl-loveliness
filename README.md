@@ -1,7 +1,14 @@
-# TfL Loveliness
+# Transport Loveliness
 
-An unofficial explorer for the London transport network, with departure boards for every
-railway station and bus stop in Great Britain.
+An unofficial explorer for transport across Great Britain, organised by place. Each region
+(Greater London, the English regions, Scotland and Wales) has its railway stations and its bus
+and tram services by area; Transport for London's network sits inside Greater London. Live
+departure boards and a live map of trains and buses cover everywhere.
+
+Pages: `/` (Great Britain), `/{region}` (e.g. `/north-west`), `/{region}/{area}` and
+`/{region}/{area}/tram` (services by operator), `/service/{id}`, `/greater-london/tfl/…`
+(TfL modes, lines and stops), `/departureBoards` and `/live`. The regions are listed in
+`src/js/regions.js`. Old addresses (`/tube/…`, `/national/…`) redirect.
 
 - **London** data (modes, lines, stops, line status and TfL departures) comes straight from
   the public [TfL Unified API](https://api.tfl.gov.uk) in the browser. No key needed.
@@ -15,9 +22,9 @@ railway station and bus stop in Great Britain.
 - **Live trains** come from a small service on a free-tier VM (`trains/`) that follows the
   Darwin Push Port and Network Rail train movements on the Rail Data Marketplace's Kafka, and
   writes train positions to Cloud Storage for the `rail` function.
-- **National services** (`/national`) lists every bus and tram service in Great Britain by
-  region, area (NPTG admin area) and operator, with each service's route and stops, and a
-  live map of buses from BODS's GPS positions.
+- **Bus and tram services** are listed by region, area (NPTG admin area) and operator from
+  the BODS timetables, with each service's route and stops, and buses appear on the live map
+  from BODS's GPS positions.
 
 ## Develop
 

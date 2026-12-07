@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import BoardsHeader from '../departureBoard/boardsHeader'
+import DataCredit from '../regions/dataCredit'
 import Loader from '../loader'
 import useFetch from '../../hooks/useFetch'
 import { trainColours } from '../../js/operators'
@@ -81,7 +82,7 @@ const LiveMap = () => {
   return (
     <>
       <BoardsHeader
-        eyebrow="National services"
+        eyebrow="Great Britain"
         title="Live map"
         subtitle="Where buses and trains are right now. Buses are GPS positions from the Bus Open Data Service; trains are placed between stations from National Rail's live running reports. Tap one to see where it's going and how late it is."
       />
@@ -150,6 +151,7 @@ const LiveMap = () => {
         Train positions are estimated between stations from National Rail’s Darwin running reports, so they follow straight
         lines rather than the track. Trams, coaches and the Tube don’t publish positions, so they aren’t shown.
       </p>
+      <DataCredit />
     </>
   )
 }

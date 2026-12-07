@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { naturalSort } from '../../js/format'
+import { tflPath } from '../../js/regions'
 
 // Derive the group from the route id itself (e.g. "12" -> "0-99", "n207" -> "N 200s",
 // "sl6" -> "SL") so new routes are picked up automatically.
@@ -45,7 +46,7 @@ const BusFilter = ({ data, name }) => {
       <p className="muted">{routes.length} routes</p>
       <div className="blind-grid">
         {routes.map((id) => (
-          <Link className="bus-blind" key={id} to={`/${name}/${id}`}>{id.toUpperCase()}</Link>
+          <Link className="bus-blind" key={id} to={tflPath(name, id)}>{id.toUpperCase()}</Link>
         ))}
       </div>
     </section>

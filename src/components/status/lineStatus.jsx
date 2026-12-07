@@ -3,6 +3,7 @@ import useFetch from '../../hooks/useFetch'
 import Loader from '../loader'
 import { TFL_API } from '../../js/format'
 import { lineStyle } from '../../js/lines'
+import { tflPath } from '../../js/regions'
 
 const STATUS_MODES = 'tube,elizabeth-line,dlr,overground,tram'
 
@@ -54,7 +55,7 @@ const LineStatus = () => {
       <ul className="status__list">
         {lines.map((line) => (
           <li key={line.id}>
-            <Link className="status__row" to={`/${line.modeName}/${line.id}`} style={lineStyle(line.id, line.modeName)}>
+            <Link className="status__row" to={tflPath(line.modeName, line.id)} style={lineStyle(line.id, line.modeName)}>
               <span className="status__swatch" aria-hidden="true" />
               <span className="status__name">{line.name}</span>
               <span className={`status__badge status__badge--${line.tone}`}>{line.label}</span>

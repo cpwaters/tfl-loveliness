@@ -4,6 +4,7 @@ import useFetch from '../../hooks/useFetch'
 import Loader from '../loader'
 import { TFL_API } from '../../js/format'
 import { cleanRouteName, cleanStopName, hasLineColour, lineStyle } from '../../js/lines'
+import { tflPath } from '../../js/regions'
 
 const DIRECTIONS = ['outbound', 'inbound']
 
@@ -74,7 +75,7 @@ const LineDiagram = ({ mode, lineId }) => {
       <ol className="diagram">
         {stops.map((sp) => (
           <li key={sp.id} className="diagram__stop">
-            <Link className="diagram__link" to={`/${mode}/${lineId}/${sp.id}`}>
+            <Link className="diagram__link" to={tflPath(mode, lineId, sp.id)}>
               <span className="diagram__name">
                 {cleanStopName(sp.name)}
                 {sp.stopLetter && <span className="diagram__letter">{sp.stopLetter}</span>}

@@ -5,6 +5,7 @@ import useRailStations from '../../hooks/useRailStations'
 import Loader from '../loader'
 import BoardFrame from './boardFrame'
 import BoardsHeader from './boardsHeader'
+import Marquee from './marquee'
 import { REFRESH_MS, formatTime } from '../../js/departures'
 
 const BOARD_ROWS = 6
@@ -63,9 +64,7 @@ const RailBoard = ({ services, kind, now }) => {
         {firstStops.length > 0 && (
           <div className="board__calling">
             <span className="board__calling-label">{stopsLabel}</span>
-            <span className="board__marquee">
-              <span>{callingText(firstStops)}.</span>
-            </span>
+            <Marquee text={`${callingText(firstStops)}.`} />
           </div>
         )}
         {rest.map((service, i) => (

@@ -9,8 +9,8 @@
   overflow: hidden;
   isolation: isolate;
 
-  // Decorative roundel ring
-  &::after {
+  // Transport for London's page carries a roundel ring.
+  &--tfl::after {
     content: '';
     position: absolute;
     right: clamp(-120px, -8vw, -40px);

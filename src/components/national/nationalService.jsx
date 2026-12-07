@@ -2,6 +2,9 @@ import { lazy, Suspense, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import Loader from '../loader'
 import useFetch from '../../hooks/useFetch'
+import usePlaces from '../../hooks/usePlaces'
+import { areaPath, regionByCode, regionPath } from '../../js/regions'
+import DataCredit from '../regions/dataCredit'
 import { operatorBrand } from '../../js/operators'
 import LineBadge from './lineBadge'
 import OperatorLogo from './operatorLogo'
@@ -28,6 +31,7 @@ const NationalService = () => {
   })
   const vehicles = live?.vehicles ?? []
   const current = selected && (vehicles.find((v) => v.id === selected.id) ?? selected)
+  const { regionOfArea } = usePlaces()
 
   if (loading) return <Loader label="Loading service" />
   if (error) return <p className="notice">Could not load this service: {error.message}</p>
@@ -36,13 +40,15 @@ const NationalService = () => {
   const direction = service.directions[Math.min(directionIndex, service.directions.length - 1)]
   const mode = MODES[service.group] ? service.group : 'bus'
   const area = service.areas[0]
+  const region = area && regionByCode(regionOfArea(area.code))
   const brand = operatorBrand(service.operator.name)
 
   return (
     <>
       <nav className="crumbs" aria-label="Breadcrumb">
-        <Link to={`/national/${mode}`}>{MODES[mode].label} services</Link>
-        {area && <Link to={`/national/${mode}/${area.code}`}>{area.name}</Link>}
+        <Link to="/">Great Britain</Link>
+        {region && <Link to={regionPath(region)}>{region.name}</Link>}
+        {region && <Link to={areaPath(region, area.code, mode)}>{area.name}</Link>}
       </nav>
 
       <header className="page-head service-head" style={{ '--line': brand.colour }}>
@@ -123,6 +129,7 @@ const NationalService = () => {
           </ol>
         </section>
       </div>
+      <DataCredit />
     </>
   )
 }
