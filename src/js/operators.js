@@ -78,3 +78,19 @@ export const operatorBrand = (name = '') => {
 
 // The operator site's icon, via Google's favicon service.
 export const logoUrl = (domain) => `https://www.google.com/s2/favicons?domain=${domain}&sz=128`
+
+// Train operators by ATOC code: a colour close to each brand's, for map markers.
+const TRAIN_COLOURS = {
+  AW: '#c8102e', CC: '#b7007c', CH: '#00a0e2', CS: '#1d2e4f', EM: '#4f2d7f', ES: '#00286a',
+  GC: '#1d1d1b', GN: '#5d2a87', GR: '#ce0e2d', GW: '#0a493e', GX: '#eb1e2d', HT: '#e5007d',
+  HX: '#532e63', IL: '#1e90ff', LD: '#2b6ef5', LE: '#d70428', LM: '#ff8300', LN: '#00a650',
+  LO: '#ee7623', ME: '#fff200', NT: '#262262', SE: '#00afe8', SN: '#8cc63e', SR: '#1e467d',
+  SW: '#24398c', SX: '#6b717a', TL: '#e0218a', TP: '#09a4ec', VT: '#004354', XC: '#660f21',
+  XR: '#9364cc',
+}
+const LIGHT_TRAIN_COLOURS = new Set(['ME', 'SN'])
+
+export const trainColours = (toc) => ({
+  colour: TRAIN_COLOURS[toc] ?? '#3d4452',
+  ink: LIGHT_TRAIN_COLOURS.has(toc) ? '#111' : '#fff',
+})

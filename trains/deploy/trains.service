@@ -1,0 +1,24 @@
+[Unit]
+Description=Live train positions: Darwin Push Port and train movements to Cloud Storage
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=trains
+EnvironmentFile=/etc/trains.env
+Environment=STATE_DIR=/var/lib/trains
+WorkingDirectory=/opt/trains
+ExecStart=/usr/bin/node --max-old-space-size=384 src/main.js
+Restart=always
+RestartSec=10
+# Logs go to the serial console too: gcloud compute instances get-serial-port-output trains
+StandardOutput=journal+console
+StandardError=journal+console
+StateDirectory=trains
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

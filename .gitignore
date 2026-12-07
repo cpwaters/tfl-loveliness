@@ -15,3 +15,5 @@ functions/.secret.local
 
 # Local bus timetable build (npm --prefix functions run bus:build)
 functions/.bus-data/
+functions/.trains/
+trains/node_modules/

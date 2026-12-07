@@ -492,3 +492,9 @@
   align-self: flex-start;
   flex-wrap: wrap;
 }
+
+// Trains: a rounder marker than buses.
+.vehicle--train {
+  border-radius: 11px;
+  min-width: 36px;
+}

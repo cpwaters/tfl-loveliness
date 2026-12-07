@@ -1,0 +1,373 @@
+{
+  "trainServices": [
+    {
+      "previousCallingPoints": [
+        {
+          "callingPoint": [
+            {
+              "locationName": "Stafford",
+              "crs": "STA",
+              "st": "12:33",
+              "at": "12:56",
+              "isCancelled": false,
+              "length": 0,
+              "detachFront": false,
+              "delayReason": "This service has been delayed by a late running train being in front of this one",
+              "affectedByDiversion": false,
+              "rerouteDelay": 0
+            },
+            {
+              "locationName": "Stoke-on-Trent",
+              "crs": "SOT",
+              "st": "12:49",
+              "at": "13:14",
+              "isCancelled": false,
+              "length": 0,
+              "detachFront": false,
+              "delayReason": "This service has been delayed by a late running train being in front of this one",
+              "affectedByDiversion": false,
+              "rerouteDelay": 0
+            },
+            {
+              "locationName": "Macclesfield",
+              "crs": "MAC",
+              "st": "13:06",
+              "at": "13:32",
+              "isCancelled": false,
+              "length": 0,
+              "detachFront": false,
+              "delayReason": "This service has been delayed by a late running train being in front of this one",
+              "affectedByDiversion": false,
+              "rerouteDelay": 0
+            },
+            {
+              "locationName": "Stockport",
+              "crs": "SPT",
+              "st": "13:20",
+              "et": "13:44",
+              "isCancelled": false,
+              "length": 0,
+              "detachFront": false,
+              "delayReason": "This service has been delayed by a late running train being in front of this one",
+              "affectedByDiversion": false,
+              "rerouteDelay": 0
+            }
+          ],
+          "serviceType": "train",
+          "serviceChangeRequired": false,
+          "assocIsCancelled": false
+        }
+      ],
+      "futureCancellation": false,
+      "futureDelay": false,
+      "origin": [
+        {
+          "locationName": "Bournemouth",
+          "crs": "BMH",
+          "assocIsCancelled": false
+        }
+      ],
+      "destination": [
+        {
+          "locationName": "Manchester Piccadilly",
+          "crs": "MAN",
+          "assocIsCancelled": false
+        }
+      ],
+      "rsid": "XC312000",
+      "sta": "13:29",
+      "eta": "13:52",
+      "platform": "3",
+      "operator": "CrossCountry",
+      "operatorCode": "XC",
+      "isCircularRoute": false,
+      "isCancelled": false,
+      "filterLocationCancelled": false,
+      "serviceType": "train",
+      "length": 0,
+      "detachFront": false,
+      "isReverseFormation": false,
+      "delayReason": "This service has been delayed by a late running train being in front of this one",
+      "serviceID": "11424298MNCRPIC_"
+    },
+    {
+      "previousCallingPoints": [
+        {
+          "callingPoint": [
+            {
+              "locationName": "Alfreton",
+              "crs": "ALF",
+              "st": "12:09",
+              "at": "On time",
+              "isCancelled": false,
+              "length": 2,
+              "detachFront": false,
+              "affectedByDiversion": false,
+              "rerouteDelay": 0
+            },
+            {
+              "locationName": "Chesterfield",
+              "crs": "CHD",
+              "st": "12:22",
+              "at": "On time",
+              "isCancelled": false,
+              "length": 2,
+              "detachFront": false,
+              "affectedByDiversion": false,
+              "rerouteDelay": 0
+            },
+            {
+              "locationName": "Sheffield",
+              "crs": "SHF",
+              "st": "12:39",
+              "at": "On time",
+              "isCancelled": false,
+              "length": 2,
+              "detachFront": false,
+              "affectedByDiversion": false,
+              "rerouteDelay": 0
+            },
+            {
+              "locationName": "Stockport",
+              "crs": "SPT",
+              "st": "13:25",
+              "et": "Cancelled",
+              "isCancelled": true,
+              "length": 2,
+              "detachFront": false,
+              "cancelReason": "This service has been cancelled because of a broken rail",
+              "affectedByDiversion": false,
+              "rerouteDelay": 0
+            }
+          ],
+          "serviceType": "train",
+          "serviceChangeRequired": false,
+          "assocIsCancelled": false
+        }
+      ],
+      "futureCancellation": false,
+      "futureDelay": false,
+      "origin": [
+        {
+          "locationName": "Norwich",
+          "crs": "NRW",
+          "assocIsCancelled": false
+        }
+      ],
+      "destination": [
+        {
+          "locationName": "Liverpool Lime Street",
+          "crs": "LIV",
+          "assocIsCancelled": false
+        }
+      ],
+      "currentDestinations": [
+        {
+          "locationName": "Sheffield",
+          "crs": "SHF",
+          "assocIsCancelled": false
+        }
+      ],
+      "rsid": "EM926600",
+      "sta": "13:35",
+      "eta": "Cancelled",
+      "platform": "14",
+      "operator": "East Midlands Railway",
+      "operatorCode": "EM",
+      "isCircularRoute": false,
+      "isCancelled": true,
+      "filterLocationCancelled": false,
+      "serviceType": "train",
+      "length": 2,
+      "detachFront": false,
+      "isReverseFormation": false,
+      "cancelReason": "This service has been cancelled because of a broken rail",
+      "serviceID": "11418851MNCRPIC_"
+    },
+    {
+      "previousCallingPoints": [
+        {
+          "callingPoint": [
+            {
+              "locationName": "Marsden",
+              "crs": "MSN",
+              "st": "13:05",
+              "at": "13:16",
+              "isCancelled": false,
+              "length": 3,
+              "detachFront": false,
+              "delayReason": "This service has been delayed by a speed restriction",
+              "affectedByDiversion": false,
+              "rerouteDelay": 0
+            },
+            {
+              "locationName": "Greenfield",
+              "crs": "GNF",
+              "st": "13:13",
+              "at": "13:23",
+              "isCancelled": false,
+              "length": 3,
+              "detachFront": false,
+              "delayReason": "This service has been delayed by a speed restriction",
+              "affectedByDiversion": false,
+              "rerouteDelay": 0
+            },
+            {
+              "locationName": "Mossley",
+              "crs": "MSL",
+              "st": "13:17",
+              "at": "13:27",
+              "isCancelled": false,
+              "length": 3,
+              "detachFront": false,
+              "delayReason": "This service has been delayed by a speed restriction",
+              "affectedByDiversion": false,
+              "rerouteDelay": 0
+            },
+            {
+              "locationName": "Stalybridge",
+              "crs": "SYB",
+              "st": "13:23",
+              "at": "13:31",
+              "isCancelled": false,
+              "length": 3,
+              "detachFront": false,
+              "delayReason": "This service has been delayed by a speed restriction",
+              "affectedByDiversion": false,
+              "rerouteDelay": 0
+            }
+          ],
+          "serviceType": "train",
+          "serviceChangeRequired": false,
+          "assocIsCancelled": false
+        }
+      ],
+      "futureCancellation": false,
+      "futureDelay": false,
+      "origin": [
+        {
+          "locationName": "York",
+          "crs": "YRK",
+          "assocIsCancelled": false
+        }
+      ],
+      "destination": [
+        {
+          "locationName": "Manchester Piccadilly",
+          "crs": "MAN",
+          "assocIsCancelled": false
+        }
+      ],
+      "sta": "13:37",
+      "eta": "13:46",
+      "platform": "1",
+      "operator": "TransPennine Express",
+      "operatorCode": "TP",
+      "isCircularRoute": false,
+      "isCancelled": false,
+      "filterLocationCancelled": false,
+      "serviceType": "train",
+      "length": 3,
+      "detachFront": false,
+      "isReverseFormation": false,
+      "delayReason": "This service has been delayed by a speed restriction",
+      "serviceID": "11419057MNCRPIC_"
+    },
+    {
+      "previousCallingPoints": [
+        {
+          "callingPoint": [
+            {
+              "locationName": "Cheadle Hulme",
+              "crs": "CHU",
+              "st": "13:21",
+              "at": "On time",
+              "isCancelled": false,
+              "length": 3,
+              "detachFront": false,
+              "affectedByDiversion": false,
+              "rerouteDelay": 0
+            },
+            {
+              "locationName": "Stockport",
+              "crs": "SPT",
+              "st": "13:26",
+              "at": "On time",
+              "isCancelled": false,
+              "length": 3,
+              "detachFront": false,
+              "affectedByDiversion": false,
+              "rerouteDelay": 0
+            },
+            {
+              "locationName": "Heaton Chapel",
+              "crs": "HTC",
+              "st": "13:30",
+              "at": "On time",
+              "isCancelled": false,
+              "length": 3,
+              "detachFront": false,
+              "affectedByDiversion": false,
+              "rerouteDelay": 0
+            },
+            {
+              "locationName": "Levenshulme",
+              "crs": "LVM",
+              "st": "13:34",
+              "at": "On time",
+              "isCancelled": false,
+              "length": 3,
+              "detachFront": false,
+              "affectedByDiversion": false,
+              "rerouteDelay": 0
+            }
+          ],
+          "serviceType": "train",
+          "serviceChangeRequired": false,
+          "assocIsCancelled": false
+        }
+      ],
+      "futureCancellation": false,
+      "futureDelay": false,
+      "origin": [
+        {
+          "locationName": "Crewe",
+          "crs": "CRE",
+          "assocIsCancelled": false
+        }
+      ],
+      "destination": [
+        {
+          "locationName": "Manchester Piccadilly",
+          "crs": "MAN",
+          "assocIsCancelled": false
+        }
+      ],
+      "rsid": "NT719400",
+      "sta": "13:40",
+      "eta": "On time",
+      "platform": "8",
+      "operator": "Northern",
+      "operatorCode": "NT",
+      "isCircularRoute": false,
+      "isCancelled": false,
+      "filterLocationCancelled": false,
+      "serviceType": "train",
+      "length": 3,
+      "detachFront": false,
+      "isReverseFormation": false,
+      "serviceID": "11434876MNCRPIC_"
+    }
+  ],
+  "generatedAt": "2026-12-07T13:41:29.3861735+00:00",
+  "locationName": "Manchester Piccadilly",
+  "crs": "MAN",
+  "filterType": "to",
+  "nrccMessages": [
+    {
+      "Value": "East Midlands Railway&nbsp;services between Sheffield and Stockport may be&nbsp;revised. Latest information can be found in the Disruptions area of the <a href=\"https://www.nationalrail.co.uk/disruptions/dore-totley-20261207/\">National Rail website.</a>"
+    }
+  ],
+  "platformAvailable": true,
+  "areServicesAvailable": true
+}
