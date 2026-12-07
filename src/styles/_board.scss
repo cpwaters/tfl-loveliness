@@ -587,3 +587,66 @@ a.platform__toggle {
   text-align: center;
   opacity: 0.8;
 }
+
+// Sliding between full-screen boards: the new board comes in from the side being moved to while
+// the old one goes out the other way. `translate` applies on top of the turned board's own
+// transform, so on an upright phone the boards slide along the board, which runs down the screen.
+.platform--enter-next,
+.platform--enter-back,
+.platform--leave-next,
+.platform--leave-back {
+  animation: 0.3s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.platform--enter-next,
+.platform--enter-back {
+  animation-name: board-slide-in;
+}
+
+.platform--leave-next,
+.platform--leave-back {
+  z-index: 999;
+  animation-name: board-slide-out;
+}
+
+.platform--enter-next,
+.platform--leave-back {
+  --slide-from: 100vw 0;
+}
+
+.platform--enter-back,
+.platform--leave-next {
+  --slide-from: calc(-1 * 100vw) 0;
+}
+
+@media (orientation: portrait) and (pointer: coarse) {
+  .platform--enter-next,
+  .platform--leave-back {
+    --slide-from: 0 100dvh;
+  }
+
+  .platform--enter-back,
+  .platform--leave-next {
+    --slide-from: 0 calc(-1 * 100dvh);
+  }
+}
+
+@keyframes board-slide-in {
+  from {
+    translate: var(--slide-from);
+  }
+
+  to {
+    translate: 0 0;
+  }
+}
+
+@keyframes board-slide-out {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: var(--slide-from);
+  }
+}
