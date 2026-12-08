@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import Loader from '../loader'
 import usePlaces from '../../hooks/usePlaces'
 import useRailStations from '../../hooks/useRailStations'
-import { assetUrl } from '../../js/assets'
+import ModeBadge from '../modeBadge'
 import { modeLabel } from '../../js/format'
 import { modeStyle } from '../../js/lines'
 import { LONDON, areaPath, liveMapPath, stationBoardPath, tflPath } from '../../js/regions'
@@ -25,7 +25,7 @@ const TflSection = ({ modes }) => (
     <div className="mode-grid">
       {modes.map(({ modeName }) => (
         <Link className="mode-card" key={modeName} to={tflPath(modeName)} style={modeStyle(modeName)}>
-          <img className="mode-card__icon" src={assetUrl(modeName)} alt="" />
+          <ModeBadge className="mode-card__icon" mode={modeName} />
           <span className="mode-card__name">{modeLabel(modeName)}</span>
           <span className="mode-card__cta" aria-hidden="true">
             →

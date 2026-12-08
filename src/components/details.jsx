@@ -2,7 +2,7 @@ import { useParams } from 'react-router'
 import useFetch from '../hooks/useFetch'
 import Loader from './loader'
 import LineDiagram from './line/lineDiagram'
-import { assetUrl } from '../js/assets'
+import ModeBadge from './modeBadge'
 import { TFL_API, modeLabel } from '../js/format'
 import { lineStyle } from '../js/lines'
 
@@ -22,7 +22,7 @@ const Details = ({ mode }) => {
         {isBus ? (
           <span className="bus-blind bus-blind--lg" aria-hidden="true">{line.name}</span>
         ) : (
-          <img className="page-head__logo" src={assetUrl(line.id) ?? assetUrl(mode)} alt="" />
+          <ModeBadge className="page-head__logo" mode={mode} />
         )}
         <div>
           <p className="eyebrow">{modeLabel(mode)}</p>

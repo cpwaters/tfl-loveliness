@@ -1,4 +1,5 @@
 import useFetch from '../../hooks/useFetch'
+import BoardCredit from './boardCredit'
 import BoardFrame from './boardFrame'
 import Marquee from './marquee'
 import { TFL_API } from '../../js/format'
@@ -37,6 +38,7 @@ const PlatformBoard = ({ stopId, station, platform, departures, now, fullscreen,
       heading={platform}
       favourite={favourite}
       fullTools={fullTools}
+      credit={<BoardCredit kind="tfl" />}
       fullscreen={fullscreen}
       aside={
         <>

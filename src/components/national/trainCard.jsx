@@ -26,7 +26,6 @@ const TrainCard = ({ train, operators, onClose }) => {
         <div className="vehicle-card__title">
           <strong>{route ?? 'Train'}</strong>
           <span className="vehicle-card__operator muted small">
-            {operator?.logo && <img className="rail-operator__logo" src={operator.logo} alt="" />}
             {operator?.name ?? train.operatorCode ?? 'Operator not known yet'}
           </span>
         </div>

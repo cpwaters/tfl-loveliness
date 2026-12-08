@@ -6,7 +6,7 @@ import usePlaces from '../../hooks/usePlaces'
 import { areaPath, regionPath, servicePath } from '../../js/regions'
 import DataCredit from '../regions/dataCredit'
 import LineBadge from './lineBadge'
-import OperatorLogo from './operatorLogo'
+import OperatorBadge from './operatorBadge'
 import { MODES, serviceEnds, tripsLabel } from './places'
 
 const matches = (service, words) => {
@@ -83,7 +83,7 @@ const NationalArea = ({ region, mode }) => {
           {operators.map((operator) => (
             <section className="card operator" key={operator.name} aria-label={operator.name}>
               <header className="operator__head">
-                <OperatorLogo name={operator.name} />
+                <OperatorBadge name={operator.name} />
                 <div>
                   <h2 className="operator__name">{operator.name}</h2>
                   <p className="muted small">

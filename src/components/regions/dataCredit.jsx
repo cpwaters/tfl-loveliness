@@ -6,7 +6,7 @@ const DataCredit = () => (
       Bus Open Data Service
     </a>
     ; areas from the NPTG. Contains public sector information licensed under the Open Government Licence v3.0. Operator
-    logos are their owners’ and are shown only to identify them.
+    names are used only to identify them.
   </p>
 )
 

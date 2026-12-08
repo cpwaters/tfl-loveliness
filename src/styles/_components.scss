@@ -33,6 +33,22 @@
 }
 
 // Page header with a line/mode colour accent bar
+// Our own transport pictogram (see modeBadge.jsx), sized by the class it's given.
+.mode-badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  aspect-ratio: 1;
+  border-radius: 22%;
+  background: var(--line, var(--brand));
+  color: var(--line-ink, #fff);
+
+  svg {
+    width: 64%;
+    height: 64%;
+  }
+}
+
 .page-head {
   position: relative;
   display: flex;

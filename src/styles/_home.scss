@@ -9,20 +9,6 @@
   overflow: hidden;
   isolation: isolate;
 
-  // Transport for London's page carries a roundel ring.
-  &--tfl::after {
-    content: '';
-    position: absolute;
-    right: clamp(-120px, -8vw, -40px);
-    top: 50%;
-    width: clamp(220px, 32vw, 360px);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    border: clamp(36px, 5vw, 60px) solid rgb(220 36 31 / 0.85);
-    transform: translateY(-50%);
-    z-index: -1;
-  }
-
   .eyebrow {
     color: rgb(255 255 255 / 0.7);
   }

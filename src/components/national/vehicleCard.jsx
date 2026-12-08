@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import useFetch from '../../hooks/useFetch'
 import useNow from '../../hooks/useNow'
 import LineBadge from './lineBadge'
-import OperatorLogo from './operatorLogo'
+import OperatorBadge from './operatorBadge'
 import { placeName } from './places'
 import { servicePath } from '../../js/regions'
 
@@ -39,7 +39,7 @@ const VehicleCard = ({ vehicle, onClose, showServiceLink = true }) => {
         <div className="vehicle-card__title">
           <strong>{trip?.destination ? `to ${placeName(trip.destination)}` : loading ? '…' : `Service ${vehicle.line}`}</strong>
           <span className="vehicle-card__operator muted small">
-            <OperatorLogo name={vehicle.operator} size="sm" />
+            <OperatorBadge name={vehicle.operator} size="sm" />
             {vehicle.operator}
           </span>
         </div>

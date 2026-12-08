@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Routes, Route } from 'react-router'
+import Footer from './components/footer'
 import Header from './components/header'
 import Navbar from './components/navbar'
 import Modes from './components/modes/modes'
@@ -71,6 +72,7 @@ const App = () => {
             <Route path="/london" element={<Navigate to={`/${LONDON.slug}`} replace />} />
             <Route path=":legacy/*" element={<LegacyTfl modes={modes} loading={loading} />} />
           </Routes>
+          <Footer />
         </main>
       </div>
     </BrowserRouter>

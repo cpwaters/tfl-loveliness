@@ -51,7 +51,9 @@ const SWIPE_PX = 50
 // With `favourite` (a board description, see useFavourites) it has a star to keep it as a
 // favourite. With `showStation` the station name is shown before the heading all the time,
 // not only when full screen. `fullTools` are extra controls shown only when full screen.
-const BoardFrame = ({ id, label, station, showStation, heading, aside, fullTools, favourite, fullscreen, children }) => {
+// `credit` is the feed's credit (see boardCredit.jsx), shown under the board when full screen;
+// pages show it once below their boards otherwise.
+const BoardFrame = ({ id, label, station, showStation, heading, aside, fullTools, favourite, credit, fullscreen, children }) => {
   const ref = useRef(null)
   const touch = useRef(null)
   const full = fullscreen.activeId === id
@@ -145,6 +147,7 @@ const BoardFrame = ({ id, label, station, showStation, heading, aside, fullTools
       <div className="platform__board" onClick={openThis}>
         {children}
       </div>
+      {(full || leaving) && credit && <p className="platform__credit">{credit}</p>}
       {canStep && (
         <>
           <button type="button" className="platform__step platform__step--back" onClick={() => step(-1)} aria-label="Previous board">

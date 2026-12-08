@@ -1,11 +1,12 @@
 import LineIdentifier from './lineIdentifier'
-import { assetUrl } from '../../js/assets'
+import ModeBadge from '../modeBadge'
 import { modeLabel } from '../../js/format'
+import { modeStyle } from '../../js/lines'
 
 const LineModeGroups = ({ lmg }) => (
   <div className="interchange">
     <h3 className="interchange__head">
-      <img className="interchange__icon" src={assetUrl(lmg.modeName)} alt="" />
+      <ModeBadge className="interchange__icon" mode={lmg.modeName} style={modeStyle(lmg.modeName)} />
       {modeLabel(lmg.modeName)}
     </h3>
     <div className="chip-list">
