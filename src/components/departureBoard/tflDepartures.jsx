@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import useBoardFullscreen from '../../hooks/useBoardFullscreen'
 import useFetch from '../../hooks/useFetch'
 import Loader from '../loader'
+import BoardCredit from './boardCredit'
 import BoardsHeader from './boardsHeader'
 import PlatformBoard from './platformBoard'
 import { TFL_API } from '../../js/format'
@@ -46,6 +47,11 @@ const TflDepartures = ({ stopId, now, controls }) => {
           />
         ))}
       </div>
+      {platforms.length > 0 && (
+        <p className="attribution">
+          <BoardCredit kind="tfl" />.
+        </p>
+      )}
     </>
   )
 }

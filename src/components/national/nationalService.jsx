@@ -7,7 +7,7 @@ import { areaPath, regionByCode, regionPath } from '../../js/regions'
 import DataCredit from '../regions/dataCredit'
 import { operatorBrand } from '../../js/operators'
 import LineBadge from './lineBadge'
-import OperatorLogo from './operatorLogo'
+import OperatorBadge from './operatorBadge'
 import { boardLink, MODES, placeName, serviceEnds, tripsLabel } from './places'
 import VehicleCard from './vehicleCard'
 
@@ -55,7 +55,7 @@ const NationalService = () => {
         <LineBadge line={service.line} operator={service.operator.name} size="xl" />
         <div>
           <p className="eyebrow service-head__operator">
-            <OperatorLogo name={service.operator.name} size="sm" />
+            <OperatorBadge name={service.operator.name} size="sm" />
             {service.operator.name}
           </p>
           <h1 className="page-head__title service-head__title">{serviceEnds(service)}</h1>

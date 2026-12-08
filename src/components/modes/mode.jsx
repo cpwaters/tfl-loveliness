@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import useFetch from '../../hooks/useFetch'
 import Loader from '../loader'
 import BusFilter from './busFilter'
-import { assetUrl } from '../../js/assets'
+import ModeBadge from '../modeBadge'
 import { TFL_API, modeLabel } from '../../js/format'
 import { lineStyle, modeStyle } from '../../js/lines'
 import { tflPath } from '../../js/regions'
@@ -14,7 +14,7 @@ const Mode = ({ name }) => {
   return (
     <>
       <header className="page-head" style={modeStyle(name)}>
-        <img className="page-head__logo" src={assetUrl(name)} alt="" />
+        <ModeBadge className="page-head__logo" mode={name} />
         <div>
           <p className="eyebrow">Transport mode</p>
           <h1 className="page-head__title">{modeLabel(name)}</h1>

@@ -3,10 +3,12 @@ import useBoardFullscreen from '../../hooks/useBoardFullscreen'
 import useFetch from '../../hooks/useFetch'
 import useRailStations from '../../hooks/useRailStations'
 import Loader from '../loader'
+import BoardCredit from './boardCredit'
 import BoardFrame from './boardFrame'
 import BoardsHeader from './boardsHeader'
 import Marquee from './marquee'
 import { REFRESH_MS, formatTime } from '../../js/departures'
+import { trainColours } from '../../js/operators'
 
 const BOARD_ROWS = 6
 
@@ -76,11 +78,12 @@ export const RailBoard = ({ services, kind, now }) => {
   )
 }
 
+// The operator's name with a chip in a colour close to its own (not its logo, a trademark).
 const Operator = ({ service, operators }) => {
   const info = operators?.[service.operatorCode]
   return (
     <span className="rail-operator">
-      {info?.logo && <img className="rail-operator__logo" src={info.logo} alt="" loading="lazy" />}
+      <span className="rail-operator__chip" style={{ '--operator': trainColours(service.operatorCode).colour }} aria-hidden="true" />
       {info?.website ? (
         <a href={info.website} target="_blank" rel="noreferrer">
           {service.operator}
@@ -160,7 +163,7 @@ const Disruptions = ({ disruptions }) =>
 const useBoard = (kind, crs) => useFetch(`/api/rail/${kind}/${encodeURIComponent(crs)}`, { refreshMs: REFRESH_MS })
 
 // Live National Rail departures and arrivals for a station, as two boards, via our /api/rail
-// function (Darwin), with station disruption notices and operator logos.
+// function (Darwin), with station disruption notices and operator names.
 const RailDepartures = ({ crs, now, controls }) => {
   const boards = { departures: useBoard('departures', crs), arrivals: useBoard('arrivals', crs) }
   const { data: disruptionData } = useFetch(`/api/rail/disruptions/${encodeURIComponent(crs)}`, { refreshMs: 5 * 60_000 })
@@ -232,6 +235,7 @@ const RailDepartures = ({ crs, now, controls }) => {
                 station={stationName}
                 heading={title}
                 favourite={{ kind: 'rail', id: crs, board: kind, name: stationName, label: title }}
+                credit={<BoardCredit kind="rail" />}
                 fullscreen={fullscreen}
                 aside={!platformsAvailable && <span className="muted">No platforms shown</span>}
               >
@@ -259,7 +263,9 @@ const RailDepartures = ({ crs, now, controls }) => {
           <ServiceTable services={boards[table].data.services} kind={table} operators={operatorData?.operators} />
         </section>
       )}
-      <p className="attribution">Powered by National Rail Enquiries.</p>
+      <p className="attribution">
+        <BoardCredit kind="rail" />.
+      </p>
     </>
   )
 }

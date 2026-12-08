@@ -199,10 +199,13 @@ box about 25 km around the stop, shared by nearby stops and cached for 20 second
   (`functions/bus/areas.json`).
 - Maps: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, tiles from
   openstreetmap.org (fine for light use; switch to a commercial tile provider if traffic grows).
-- Operator logos are each operator website's icon, fetched by the browser from Google's
-  favicon service (`src/js/operators.js` maps names to websites). They belong to their
-  operators and are shown only to identify them; unknown operators get an initials badge.
+- No logos: operators' and TfL's logos (including the roundel) are their trademarks. Operators
+  get an initials badge or a colour chip (`src/js/operators.js`), and TfL modes and lines our
+  own pictograms (`src/components/modeBadge.jsx`). Names are used only to identify services.
+- Credits: each board shows its feed's credit when full screen (`boardCredit.jsx`), pages show
+  it below their boards, and every page has a footer with all of them (`footer.jsx`).
 - Station list: [uk-railway-stations](https://github.com/davwheat/uk-railway-stations),
   available under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/).
-- London data: Powered by TfL Open Data. Contains OS data © Crown copyright and database rights.
+- London data: Powered by TfL Open Data. Contains OS data © Crown copyright and database rights
+  2016 and Geomni UK Map data © and database rights 2019.
 - API notes: [docs/tfl-api-notes.md](docs/tfl-api-notes.md).

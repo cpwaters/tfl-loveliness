@@ -1,6 +1,7 @@
 import useBoardFullscreen from '../../hooks/useBoardFullscreen'
 import useFetch from '../../hooks/useFetch'
 import Loader from '../loader'
+import BoardCredit from './boardCredit'
 import BoardFrame from './boardFrame'
 import BoardsHeader from './boardsHeader'
 import { REFRESH_MS, busTimeLabel, formatTime, secondsUntil, upcomingBusDepartures } from '../../js/departures'
@@ -127,6 +128,7 @@ const BusDepartures = ({ stopId, now, controls }) => {
             station={title}
             heading="Departures"
             favourite={{ kind: 'bus', id: stopId, board: 'departures', name: title, label: 'Departures' }}
+            credit={<BoardCredit kind="bus" />}
             fullscreen={fullscreen}
           >
             <BusBoard departures={departures} now={now} />

@@ -212,3 +212,34 @@
   flex-direction: column;
   gap: var(--gap);
 }
+
+// Data credits at the foot of every page (see footer.jsx).
+.site-footer {
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--muted);
+
+  &__title {
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    color: var(--text);
+  }
+
+  &__list {
+    display: grid;
+    gap: 6px;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__note {
+    margin-top: 12px;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+}

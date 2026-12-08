@@ -7,6 +7,7 @@ import useFetch from '../../hooks/useFetch'
 import useNow from '../../hooks/useNow'
 import { TFL_API } from '../../js/format'
 import { REFRESH_MS, groupByPlatform, upcomingBusDepartures } from '../../js/departures'
+import BoardCredit from './boardCredit'
 import BoardFrame from './boardFrame'
 import { LoopBar, LoopTools } from './boardLoop'
 import BoardsHeader from './boardsHeader'
@@ -157,10 +158,18 @@ const FavouriteBoards = () => {
             fullscreen,
             aside: <Tools favourite={favourite} first={i === 0} last={i === favourites.length - 1} />,
             fullTools: favourites.length > 1 && loopTools,
+            credit: <BoardCredit kind={favourite.kind} />,
           }
           return <Board key={favourite.key} favourite={favourite} now={now} frame={frame} />
         })}
       </div>
+      {['rail', 'tfl', 'bus']
+        .filter((kind) => favourites.some((f) => f.kind === kind))
+        .map((kind) => (
+          <p className="attribution" key={kind}>
+            <BoardCredit kind={kind} />.
+          </p>
+        ))}
     </>
   )
 }

@@ -372,6 +372,20 @@
     cursor: auto;
   }
 
+  // The feed's credit, as static text under the board (see boardCredit.jsx).
+  .platform__credit {
+    flex: none;
+    margin-top: -2px;
+    font-size: 0.72rem;
+    text-align: end;
+    color: #9aa0aa;
+
+    a {
+      color: inherit;
+      text-decoration: underline;
+    }
+  }
+
   .board {
     display: flex;
     flex: 1;
@@ -478,20 +492,20 @@
   }
 }
 
-// Train operator with its logo, in the services table
+// Train operator with its colour chip, in the services table
 .rail-operator {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   white-space: nowrap;
 
-  &__logo {
-    height: 22px;
-    max-width: 72px;
-    object-fit: contain;
-    padding: 2px 4px;
-    border-radius: 4px;
-    background: #fff;
+  &__chip {
+    width: 10px;
+    height: 10px;
+    flex: none;
+    border-radius: 3px;
+    background: var(--operator);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.15);
   }
 
   a:hover {
@@ -663,13 +677,15 @@ $fade-half: 0.3s;
 
 .platform--fade-out .board__screen > *,
 .platform--fade-out .platform__name,
-.platform--fade-out .platform__lines {
+.platform--fade-out .platform__lines,
+.platform--fade-out .platform__credit {
   animation: board-info-out $fade-half ease-in forwards;
 }
 
 .platform--fade-in .board__screen > *,
 .platform--fade-in .platform__name,
-.platform--fade-in .platform__lines {
+.platform--fade-in .platform__lines,
+.platform--fade-in .platform__credit {
   animation: board-info-in $fade-half ease-out $fade-half both;
 }
 

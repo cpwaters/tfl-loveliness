@@ -1,6 +1,6 @@
 import { NavLink, useMatch } from 'react-router'
 import PlaceTile from './regions/placeTile'
-import { assetUrl } from '../js/assets'
+import ModeBadge from './modeBadge'
 import { modeLabel } from '../js/format'
 import { modeStyle } from '../js/lines'
 import { LONDON, REGIONS, regionPath, tflPath } from '../js/regions'
@@ -37,7 +37,7 @@ const Navbar = ({ modes }) => {
                 {modes.map(({ modeName }) => (
                   <li key={modeName}>
                     <NavLink className="sidebar__sublink" to={tflPath(modeName)} style={modeStyle(modeName)}>
-                      <img className="sidebar__subicon" src={assetUrl(modeName)} alt="" />
+                      <ModeBadge className="sidebar__subicon" mode={modeName} />
                       <span>{modeLabel(modeName)}</span>
                     </NavLink>
                   </li>

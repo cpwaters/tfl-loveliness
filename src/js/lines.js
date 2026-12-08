@@ -1,4 +1,4 @@
-// Official line and mode colours. Used as the `--line` custom property throughout the UI.
+// Line and mode colours, to label services. Used as the `--line` custom property throughout the UI.
 const LINE_COLOURS = {
   bakerloo: '#B36305',
   central: '#E32017',

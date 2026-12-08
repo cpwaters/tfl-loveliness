@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import LineStatus from '../status/lineStatus'
-import { assetUrl } from '../../js/assets'
+import ModeBadge from '../modeBadge'
 import { modeLabel } from '../../js/format'
 import { modeStyle } from '../../js/lines'
 import { LONDON, regionPath, tflPath } from '../../js/regions'
@@ -12,8 +12,8 @@ const Modes = ({ modes, error }) => (
       <Link to={regionPath(LONDON)}>{LONDON.name}</Link>
     </nav>
 
-    <section className="hero hero--tfl">
-      <p className="eyebrow">Greater London · Live from TfL open data</p>
+    <section className="hero">
+      <p className="eyebrow">Greater London</p>
       <h1 className="hero__title">Transport for London</h1>
       <p className="hero__lede">Browse every line, route and stop across the Tube, buses, rail, river and more.</p>
     </section>
@@ -31,7 +31,7 @@ const Modes = ({ modes, error }) => (
       <div className="mode-grid">
         {modes.map(({ modeName }) => (
           <Link className="mode-card" key={modeName} to={tflPath(modeName)} style={modeStyle(modeName)}>
-            <img className="mode-card__icon" src={assetUrl(modeName)} alt="" />
+            <ModeBadge className="mode-card__icon" mode={modeName} />
             <span className="mode-card__name">{modeLabel(modeName)}</span>
             <span className="mode-card__cta" aria-hidden="true">
               →
